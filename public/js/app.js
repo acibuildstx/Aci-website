@@ -236,21 +236,7 @@
     document.getElementById("lightboxClose").focus();
   }
 
-  function setupNavigationAndPresets() {
-    const menuBtn = document.getElementById("mobileMenuBtn");
-    const nav = document.getElementById("primaryNav");
-    menuBtn.addEventListener("click", () => {
-      const open = nav.classList.toggle("open");
-      menuBtn.setAttribute("aria-expanded", String(open));
-    });
-
-    nav.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => {
-        nav.classList.remove("open");
-        menuBtn.setAttribute("aria-expanded", "false");
-      });
-    });
-
+  function setupPresetsAndLightbox() {
     document.addEventListener("click", (e) => {
       const preset = e.target.closest("[data-preset-service]");
       if (preset) {
@@ -375,7 +361,7 @@
   }
 
   renderStaticSections();
-  setupNavigationAndPresets();
+  setupPresetsAndLightbox();
   setupServiceForm();
   loadGalleryData();
 })();

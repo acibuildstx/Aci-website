@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
-  <link rel="stylesheet" href="/css/styles.css?v=service-requests-v1" />
+  <link rel="stylesheet" href="/css/styles.css?v=client-reviews-v1" />
 </head>
 <body>
   <!-- A. PROMINENT ARCHITECTURAL HEADER & CLICKABLE PILLARS ROW -->
@@ -61,6 +61,7 @@
         <a href="#portfolio">Our Work</a>
         <a href="#services">Services</a>
         <a href="#about">About ACI</a>
+        <a href="/reviews">Reviews</a>
         <a href="#contact">Contact</a>
       </nav>
     </div>
@@ -333,6 +334,27 @@
         </form>
       </div>
     </section>
+    <section class="section" aria-labelledby="client-reviews-heading">
+      <div class="container">
+        <h2 class="section-title" id="client-reviews-heading">Reviews &amp; Referrals</h2>
+        <p class="reviews-intro">Worked with ACI? Share your experience or pass our website along to a friend.</p>
+        <div data-share>
+          <div class="share-actions">
+            <a class="btn btn-navy" href="/reviews">Client Reviews</a>
+            <a class="btn btn-outline-gold" data-share-trigger href="mailto:?subject=Absolute%20Custom%20Installations&amp;body=https%3A%2F%2Fwww.acibuildstx.com%2F">Send to a Friend</a>
+          </div>
+          <div class="share-options" id="shareOptions" data-share-options hidden>
+            <label for="shareUrl">Website link</label>
+            <input id="shareUrl" type="url" value="https://www.acibuildstx.com/" readonly />
+            <div class="share-actions">
+              <button class="btn btn-sm btn-navy" type="button" data-copy-link>Copy link</button>
+              <a class="btn btn-sm btn-outline-gold" href="mailto:?subject=Absolute%20Custom%20Installations&amp;body=https%3A%2F%2Fwww.acibuildstx.com%2F">Share by email</a>
+            </div>
+            <p class="share-status" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- FOOTER -->
@@ -379,6 +401,8 @@
 
   <script src="/js/ui-utils.js"></script>
   <script src="/js/site-config.js?v=local-seo-v1"></script>
-  <script src="/js/app.js?v=local-seo-v1"></script>
+  <script src="/js/site-navigation.js"></script>
+  <script src="/js/app.js?v=client-reviews-v1"></script>
+  <script src="/js/share.js" defer></script>
 </body>
 </html>
