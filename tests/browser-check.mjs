@@ -8,6 +8,10 @@ try {
  const page=await browser.newPage({reducedMotion:'reduce'}); const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base);await page.locator('.photo-card').first().waitFor();
  assert.equal(await page.locator('#activeCategoryTitle').textContent(), 'Property Maintenance');
+ assert.equal(await page.getByRole('link', {name: 'Property Maintenance', exact: true}).and(page.locator('#featuredGalleryLink')).count(), 1);
+ const missing = await page.request.get(base + '/missing-page-check');
+ assert.equal(missing.status(), 404);
+ assert.match(await missing.text(), /<h1[^>]*>Page not found<\/h1>/);
  assert.equal(await page.locator('.gallery-tab[aria-selected="true"]').getAttribute('data-slug'), 'property-maintenance');
  assert.equal(await page.locator('#mobileCategorySelect').inputValue(), 'property-maintenance');
  const starterCategories = await page.evaluate(() => window.ACI_CONFIG.starterCategories);
@@ -106,6 +110,13 @@ try {
   return r.fulfill({json:{initialized:true,version:'initial',categories:starter,heroImage:'photos/kitchens/kitchen-cover.webp'}});
  });
  await page.goto(base+'/admin.html');await page.locator('.photo-admin-card').first().waitFor();assert.equal(await page.locator('[data-cap-idx="0"]').getAttribute('onfocus'),null);
+ const elsewhereCategory = page.getByRole('button', {name: /^Elsewhere/});
+ await elsewhereCategory.press('Space');
+ assert.equal(await elsewhereCategory.getAttribute('aria-pressed'), 'true');
+ assert.equal(await elsewhereCategory.evaluate(el => document.activeElement === el), true);
+ const kitchensCategory = page.getByRole('button', {name: /^Kitchen/});
+ await kitchensCategory.press('Enter');
+ assert.equal(await kitchensCategory.getAttribute('aria-pressed'), 'true');
  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Admin overflow ${width}`);}
  await page.locator('[data-move-p="1"]').first().click();await page.locator('#saveDraftBtn').click();await page.waitForFunction(()=>document.querySelector('#adminStatus').textContent.includes('Draft Saved'));assert.equal(saved.categories[0].photos[0].caption,'Second');
  await page.locator('[data-cover="1"]').click();await page.locator('[data-hero="0"]').click();await page.locator('#publishLiveBtn').click();await page.waitForFunction(()=>document.querySelector('#adminStatus').textContent.includes('Published Live'));assert.equal(saved.mode,'publish');assert.equal(saved.revision,'owner-photos-v2');assert.equal(saved.heroImage,'photos/kitchens/kitchen-cover.webp');assert.equal(saved.categories[0].photos[0].is_cover,true);

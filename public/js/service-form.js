@@ -12,7 +12,7 @@
       previewList.innerHTML = selectedFiles.map((f, i) => `
         <li>
           <span>${esc(f.name)} (${(f.size / (1024 * 1024)).toFixed(1)} MB)</span>
-          <button type="button" data-rm="${i}" style="background:none;border:none;color:#B42318;cursor:pointer;font-weight:700;">✕</button>
+          <button type="button" data-rm="${i}" aria-label="Remove file" style="background:none;border:none;color:#B42318;cursor:pointer;font-weight:700;">✕</button>
         </li>
       `).join("");
       previewList.querySelectorAll("[data-rm]").forEach(btn => {

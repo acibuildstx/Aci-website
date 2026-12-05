@@ -783,7 +783,7 @@ img { max-width: 100%; display: block; }
 .footer-logo { height: 42px; filter: brightness(0) invert(1); margin-bottom: 0.75rem; }
 .footer-tagline { color: var(--accent-gold); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; margin: 0 0 0.5rem; }
 .footer-copy { color: #C8CFD8; font-size: 0.88rem; max-width: 36ch; }
-.site-footer h4 { font-family: var(--font-serif); font-size: 1.2rem; margin: 0 0 0.85rem; color: #FFFFFF; }
+.site-footer h3 { font-family: var(--font-serif); font-size: 1.2rem; margin: 0 0 0.85rem; color: #FFFFFF; }
 .footer-links { list-style: none; padding: 0; margin: 0; }
 .footer-links li { margin-bottom: 0.45rem; }
 .footer-links a { color: #C8CFD8; text-decoration: none; font-size: 0.9rem; }
