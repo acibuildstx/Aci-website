@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
-  <link rel="stylesheet" href="/css/styles.css?v=footer-headings" />
+  <link rel="stylesheet" href="/css/styles.css?v=mobile-actions" />
 </head>
 <body>
   <header class="site-header" id="top">
@@ -68,10 +68,11 @@
       </div>
     </section>
     <section class="section contact-section" id="work-request">
-      <div class="container contact-grid">
+      <div class="container contact-grid" id="request">
         <div class="contact-info-panel">
           <h2 class="section-title">Send a Work Request</h2>
           <p class="contact-lead">Share the property address, the work needed, and any deadline. Add photos or videos if you have them. ACI will follow up to confirm the scope and scheduling.</p>
+          <p class="contact-lead">We handle lockbox turns on vacant properties and send before-and-after photos when the work is done.</p>
         </div>
         <form class="service-form" id="serviceRequestForm" method="post" action="/api/submit-inquiry" enctype="multipart/form-data">
           <!-- Honeypot Spam Protection -->
@@ -122,6 +123,11 @@
           <div class="form-group">
             <label for="requestDeadline">Target Completion Date</label>
             <input type="date" id="requestDeadline" name="priority" class="form-control" data-detail-label="Target completion date" />
+          </div>
+
+          <div class="form-group">
+            <label for="accessNotes">Lockbox / Gate Access (optional)</label>
+            <input type="text" id="accessNotes" name="accessNotes" class="form-control" maxlength="200" autocomplete="off" placeholder="Lockbox code, gate code, or tenant contact" />
           </div>
 
           <div class="form-group">
@@ -178,8 +184,13 @@
     </div>
   </footer>
 
-  <script src="/js/site-navigation.js" defer></script>
+  <nav class="mobile-actions" aria-label="Quick contact">
+    <a class="mobile-actions-text" href="sms:4099190038">Text Thomas</a>
+    <a href="#request">Request</a>
+  </nav>
+
+  <script src="/js/site-navigation.js?v=mobile-actions" defer></script>
   <script src="/js/ui-utils.js" defer></script>
-  <script src="/js/service-form.js" defer></script>
+  <script src="/js/service-form.js?v=access-notes" defer></script>
 </body>
 </html>
