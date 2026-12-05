@@ -70,7 +70,7 @@
     const list = document.getElementById("adminCategoryList");
     list.innerHTML = state.map((cat, idx) => `
       <div class="cat-row ${cat.slug === selectedSlug ? "active" : ""}" data-slug="${esc(cat.slug)}">
-        <div>
+        <div data-select-category role="button" tabindex="0" aria-pressed="${cat.slug === selectedSlug}">
           <span>${esc(cat.name)}</span>
           <small style="display:block;color:var(--text-muted);">${cat.visible ? "Visible" : "Hidden"} • ${(cat.photos || []).length} photos</small>
         </div>
@@ -81,12 +81,20 @@
       </div>
     `).join("");
 
-    list.querySelectorAll(".cat-row").forEach(row => {
-      row.addEventListener("click", (e) => {
-        if (e.target.closest("[data-move-cat]")) return;
+    list.querySelectorAll(".cat-row").forEach((row, index) => {
+      const control = row.querySelector("[data-select-category]");
+      const selectCategory = () => {
+        const restoreFocus = document.activeElement === control;
         selectedSlug = row.dataset.slug;
         renderCategories();
         renderEditor();
+        if (restoreFocus) list.querySelectorAll("[data-select-category]")[index].focus();
+      };
+      row.addEventListener("click", selectCategory);
+      control.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        selectCategory();
       });
     });
 

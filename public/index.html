@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
-  <link rel="stylesheet" href="/css/styles.css?v=property-managers-v2" />
+  <link rel="stylesheet" href="/css/styles.css?v=footer-headings" />
 </head>
 <body>
   <!-- A. PROMINENT ARCHITECTURAL HEADER & CLICKABLE PILLARS ROW -->
@@ -196,7 +196,7 @@
         </div>
 
         <div class="featured-carousel" aria-label="Featured ACI projects">
-          <a id="featuredGalleryLink" href="#portfolio" class="featured-main-image" aria-label="Open featured project gallery">
+          <a id="featuredGalleryLink" href="#portfolio" class="featured-main-image" aria-labelledby="featuredCaption">
             <img id="featuredImage" src="/photos/property-maintenance/property-maintenance-01.webp" alt="Property maintenance project" />
             <span id="featuredCaption" class="featured-caption">Property Maintenance</span>
           </a>
@@ -380,7 +380,7 @@
         <p class="footer-copy">Serving Galveston County and surrounding Houston–Galveston communities.</p>
       </div>
       <div>
-        <h4>Services</h4>
+        <h3>Services</h3>
         <ul class="footer-links">
           <li><a href="#svc-repair">Repair Services</a></li>
           <li><a href="#svc-remodel">Remodeling</a></li>
@@ -389,7 +389,7 @@
         </ul>
       </div>
       <div>
-        <h4>Contact</h4>
+        <h3>Contact</h3>
         <ul class="footer-links">
           <li><a href="tel:4099190038">409-919-0038</a></li>
           <li><a href="#contact">Request Service Online</a></li>
@@ -404,7 +404,7 @@
   </footer>
 
   <!-- LIGHTBOX MODAL (WITH BEFORE/AFTER SUPPORT) -->
-  <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog">
+  <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Project photo viewer">
     <div class="lightbox-backdrop" id="lightboxCloseBg"></div>
     <div class="lightbox-dialog">
       <button class="lightbox-close" id="lightboxClose" aria-label="Close Viewer">✕</button>
