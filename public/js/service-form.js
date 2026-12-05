@@ -83,6 +83,8 @@
           .filter(field => field?.value.trim())
           .map(field => `${field.dataset.detailLabel}: ${field.value.trim()}`);
         fd.append("description", [...details, description].join("\n"));
+        const accessNotes = form.elements.namedItem("accessNotes")?.value.trim();
+        if (accessNotes) fd.append("accessNotes", accessNotes);
         fd.append("website_url", honeypot);
         selectedFiles.forEach(file => fd.append("files", file));
 

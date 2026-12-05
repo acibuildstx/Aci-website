@@ -217,5 +217,76 @@ try {
  await page.waitForFunction(() => document.querySelector('#adminStatus').textContent.includes('another session'));
  assert.ok((await status.textContent()).includes('changed'));
  results.push('Photo replacement, preview, draft gate, cover metadata, rollback, reorder, category move, removal, failed upload and save conflict verified');
+ const mobile = await browser.newPage({reducedMotion:'reduce', isMobile:true, hasTouch:true});
+ for (const width of [360, 375, 390, 412]) {
+  await mobile.setViewportSize({width,height:800});
+  for (const [path, destination] of [['/', '#contact'], ['/reviews', '/#contact'], ['/property-managers', '#request']]) {
+   await mobile.goto(base + path);
+   const bar = mobile.getByRole('navigation', {name:'Quick contact'});
+   assert.equal(await bar.isVisible(), true);
+   assert.equal(await bar.getByRole('link', {name:'Text Thomas'}).getAttribute('href'), 'sms:4099190038');
+   const requestLink = bar.getByRole('link', {name:'Request', exact:true});
+   assert.equal(await requestLink.getAttribute('href'), destination);
+   for (const link of await bar.getByRole('link').all()) {
+    const rect = await link.boundingBox();
+    assert.ok(rect.height >= 44 && rect.x >= 0 && rect.x + rect.width <= width);
+   }
+   await requestLink.click();
+   await mobile.waitForURL(url => url.hash === (path === '/property-managers' ? '#request' : '#contact'));
+   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), width);
+   await mobile.locator('#custName').focus();
+   assert.equal(await bar.isVisible(), false);
+   await mobile.locator('#custName').blur();
+   await mobile.locator('#submitBtn').evaluate(button => {
+    const rect = button.getBoundingClientRect();
+    window.scrollBy(0, rect.top + rect.height / 2 - (innerHeight - 36));
+   });
+   await mobile.waitForFunction(() => document.querySelector('.mobile-actions').hasAttribute('data-overlap'));
+   assert.equal(await bar.isVisible(), false);
+   await mobile.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+   await mobile.waitForFunction(() => !document.querySelector('.mobile-actions').hasAttribute('data-overlap'));
+   assert.equal(await bar.isVisible(), true);
+   assert.ok(await mobile.evaluate(() => [...document.querySelectorAll('.site-footer a')].every(link =>
+    link.getBoundingClientRect().bottom <= document.querySelector('.mobile-actions').getBoundingClientRect().top)));
+  }
+ }
+ await mobile.goto(base);
+ await mobile.locator('.photo-card').first().click();
+ assert.equal(await mobile.locator('.mobile-actions').isVisible(), false);
+ await mobile.keyboard.press('Escape');
+ assert.equal(await mobile.locator('#lightbox').isVisible(), false);
+ await mobile.setViewportSize({width:769,height:800});
+ assert.equal(await mobile.locator('.mobile-actions').isVisible(), false);
+ results.push('Public mobile actions verified at 360, 375, 390 and 412px, including submit, footer, focus and lightbox behavior');
+
+ for (const javaScriptEnabled of [true, false]) {
+  const formPage = await browser.newPage({ javaScriptEnabled });
+  let payload;
+  await formPage.route('**/api/submit-inquiry', route => {
+   const request = route.request();
+   const body = request.postDataBuffer();
+   payload = new Response(body, { headers: { 'Content-Type': request.headers()['content-type'] } }).formData();
+   assert.equal(new URL(request.url()).search, '');
+   return javaScriptEnabled
+    ? route.fulfill({status:201, json:{saved:true, notification:'accepted'}})
+    : route.fulfill({status:201, contentType:'text/html', body:'<p>Request saved</p>'});
+  });
+  await formPage.goto(base + '/property-managers');
+  for (const [id, value] of Object.entries({
+   custName:'Example Customer', custPhone:'4095550100', custEmail:'customer@example.com',
+   custLocation:'Example Street', projectDesc:'Repair the closet rod.', accessNotes:'Gate 1234',
+  })) await formPage.locator('#' + id).fill(value);
+  await formPage.locator('#submitBtn').press('Enter');
+  if (javaScriptEnabled) {
+   await formPage.locator('#formFeedback').waitFor();
+   assert.equal(await formPage.locator('#formFeedback').textContent(), 'Email sent.');
+  } else {
+   await formPage.getByText('Request saved').waitFor({timeout: 8000});
+  }
+  assert.equal((await payload).get('accessNotes'), 'Gate 1234');
+  await formPage.close();
+ }
+ await mobile.close();
+ results.push('Access notes were sent in both JavaScript and native POST bodies');
  assert.deepEqual(errors,[]);results.push('No uncaught browser JavaScript errors');console.log(results.join('\n'));
 } finally {await browser.close();}

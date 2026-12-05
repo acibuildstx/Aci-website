@@ -257,3 +257,34 @@ test('native property manager submission keeps optional details in the saved req
   'Role: Property Manager\nCompany: Example Management\nTarget completion date: 2026-12-15\nRepair the closet rod.'
  );
 });
+
+test('property manager access notes are optional, bounded, and included once in storage and email', async () => {
+ const e = { ...env(), RESEND_API_KEY: 'test-only', FROM_EMAIL: 'website@example.com', ADMIN_NOTIFY_EMAIL: 'owner@example.com' };
+ const original = globalThis.fetch;
+ let email;
+ globalThis.fetch = async (_url, options) => {
+  email = JSON.parse(options.body);
+  return Response.json({ id: 'email-test' });
+ };
+ try {
+  const propertyRequest = { service: 'Property Management', description: 'Repair the closet rod.' };
+  const response = await run(submit, request('/api/submit-inquiry', form({
+   ...propertyRequest, accessNotes: '  Gate <1234>  ',
+  })), e);
+  assert.equal(response.status, 201);
+  const { inquiryId, notification } = await response.json();
+  assert.equal(notification, 'accepted');
+  const description = id => e.ACI_DB.db.prepare('SELECT description FROM inquiries WHERE id = ?').get(id).description;
+  assert.equal(description(inquiryId), 'Lockbox / Gate Access: Gate <1234>\nRepair the closet rod.');
+  assert.match(email.html, /Lockbox \/ Gate Access: Gate &lt;1234&gt;/);
+  assert.equal(email.html.match(/Lockbox \/ Gate Access:/g).length, 1);
+  const withoutNotes = await run(submit, request('/api/submit-inquiry', form(propertyRequest)), e);
+  assert.equal(description((await withoutNotes.json()).inquiryId), propertyRequest.description);
+  const tooLong = await run(submit, request('/api/submit-inquiry', form({
+   ...propertyRequest, accessNotes: 'x'.repeat(201),
+  })), e);
+  assert.equal(tooLong.status, 400);
+ } finally {
+  globalThis.fetch = original;
+ }
+});

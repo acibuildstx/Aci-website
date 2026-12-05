@@ -1017,3 +1017,51 @@ section[id] { scroll-margin-top: 145px; }
 @media (max-width: 480px) {
   .share-actions > .btn { width: 100%; }
 }
+
+.mobile-actions { display: none; }
+#request { scroll-margin-top: 145px; }
+
+@media (max-width: 768px) {
+  html:has(.mobile-actions) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  body:has(.mobile-actions) { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+
+  .mobile-actions {
+    position: fixed;
+    z-index: 45;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    max-width: calc(100% - 1.5rem);
+    border: var(--border-gold);
+    border-radius: 999px;
+    background: var(--text-navy);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .mobile-actions a {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0.375rem 1rem;
+    border-radius: inherit;
+    color: var(--bg-surface);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .mobile-actions .mobile-actions-text {
+    background: var(--accent-gold);
+    color: var(--text-navy);
+  }
+
+  .mobile-actions a:focus-visible { outline: 2px solid var(--bg-surface); outline-offset: -3px; }
+
+  body:has(form :is(input, textarea, select):focus) .mobile-actions,
+  body:has(#lightbox:not([hidden])) .mobile-actions,
+  .mobile-actions[data-overlap] { visibility: hidden; }
+}

@@ -21,7 +21,8 @@ export async function onRequestPost({ request, env }) {
     const optionalFields = [
       ['role', 'Role', 50],
       ['company', 'Company', 150],
-      ['priority', 'Target completion date', 10]
+      ['priority', 'Target completion date', 10],
+      ['accessNotes', 'Lockbox / Gate Access', 200]
     ];
     const details = [];
     for (const [key, label, max] of optionalFields) {
