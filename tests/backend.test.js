@@ -239,3 +239,21 @@ test('replacement uploads with the same source filename get fresh keys and prese
  assert.equal(e.ACI_PRIVATE_BUCKET.files.size,2);
  assert.deepEqual(Buffer.from(e.ACI_PUBLIC_BUCKET.files.get(oldKey)),oldBytes);
 });
+
+test('native property manager submission keeps optional details in the saved request', async () => {
+ const e = env();
+ const response = await run(submit, request('/api/submit-inquiry', form({
+  service: 'Property Management',
+  propertyType: 'Rental / Managed Property',
+  role: 'Property Manager',
+  company: 'Example Management',
+  priority: '2026-12-15',
+  description: 'Repair the closet rod.'
+ })), e);
+ assert.equal(response.status, 201);
+ const { inquiryId } = await response.json();
+ assert.equal(
+  e.ACI_DB.db.prepare('SELECT description FROM inquiries WHERE id = ?').get(inquiryId).description,
+  'Role: Property Manager\nCompany: Example Management\nTarget completion date: 2026-12-15\nRepair the closet rod.'
+ );
+});

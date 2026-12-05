@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="/assets/aci-logo.svg" type="image/svg+xml" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property Managers | Absolute Custom Installations</title>
+  <meta name="description" content="Punch lists, make-readies, house flip repairs, and property maintenance for Galveston County property managers and real estate teams." />
+  <link rel="canonical" href="https://www.acibuildstx.com/property-managers" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="container header-main">
+      <a href="/" class="brand-lockup" aria-label="Absolute Custom Installations Home">
+        <img src="/assets/aci-logo.svg" alt="ACI Roofline Emblem" class="brand-logo" />
+        <div class="brand-title-group">
+          <span class="brand-name">ABSOLUTE CUSTOM INSTALLATIONS</span>
+          <span class="brand-sub">Galveston County, Texas</span>
+        </div>
+      </a>
+
+      <button class="mobile-menu-toggle" id="mobileMenuBtn" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle Menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary Navigation">
+        <a href="/#portfolio">Our Work</a>
+        <a href="/#services">Services</a>
+        <a href="/property-managers" aria-current="page">Property Managers</a>
+        <a href="/#about">About ACI</a>
+        <a href="/reviews">Reviews</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </div>
+
+    <!-- Centered Clickable Repair • Remodel • Renovate Navigation Row -->
+    <nav class="pillars-nav-bar" aria-label="Principal Service Pillars">
+      <div class="container pillars-nav-inner">
+        <a href="/#svc-repair" class="pillar-nav-link">REPAIR</a>
+        <span class="pillar-sep" aria-hidden="true">•</span>
+        <a href="/#svc-remodel" class="pillar-nav-link">REMODEL</a>
+        <span class="pillar-sep" aria-hidden="true">•</span>
+        <a href="/#svc-renovate" class="pillar-nav-link">RENOVATE</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <h1 class="section-title">Property Maintenance &amp; Make-Readies</h1>
+        <p class="reviews-intro">Absolute Custom Installations handles punch lists, rental turnovers, house flip updates, and ongoing repairs for property managers and real estate teams across Galveston County and nearby communities, including Kemah, Seabrook, San Leon, and Bacliff.</p>
+        <div class="share-actions">
+          <a class="btn btn-navy" href="#work-request">Send a Work Request</a>
+          <a class="btn btn-outline-gold" href="tel:4099190038">Call 409-919-0038</a>
+        </div>
+        <ul class="review-platforms" aria-label="Property services">
+          <li><h2>Punch Lists</h2><p>Send inspection or walkthrough items for repair before move-in or closing.</p></li>
+          <li><h2>Make-Readies</h2><p>Get rentals ready for the next tenant with drywall, paint, flooring, trim, and hardware repairs.</p></li>
+          <li><h2>House Flips</h2><p>Coordinate repairs and updates before listing, from flooring and doors to cabinetry and finish work.</p></li>
+          <li><h2>Maintenance &amp; Repairs</h2><p>Send individual repair requests or group several jobs for one visit.</p></li>
+        </ul>
+      </div>
+    </section>
+    <section class="section contact-section" id="work-request">
+      <div class="container contact-grid">
+        <div class="contact-info-panel">
+          <h2 class="section-title">Send a Work Request</h2>
+          <p class="contact-lead">Share the property address, the work needed, and any deadline. Add photos or videos if you have them. ACI will follow up to confirm the scope and scheduling.</p>
+        </div>
+        <form class="service-form" id="serviceRequestForm" method="post" action="/api/submit-inquiry" enctype="multipart/form-data">
+          <!-- Honeypot Spam Protection -->
+          <input type="text" name="website_url" id="website_url" tabindex="-1" autocomplete="off" class="hp-field" aria-hidden="true" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="custName">Full Name *</label>
+              <input type="text" id="custName" name="name" class="form-control" required placeholder="Jane Doe" />
+            </div>
+            <div class="form-group">
+              <label for="custPhone">Phone Number *</label>
+              <input type="tel" id="custPhone" name="phone" class="form-control" required placeholder="(409) 555-0199" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="custEmail">Email Address *</label>
+              <input type="email" id="custEmail" name="email" class="form-control" required placeholder="you@example.com" />
+            </div>
+            <div class="form-group">
+              <label for="custLocation">Property Address and City *</label>
+              <input type="text" id="custLocation" name="location" maxlength="200" class="form-control" required placeholder="Street address and city" />
+            </div>
+          </div>
+
+          <input type="hidden" id="serviceType" name="service" value="Property Management" />
+          <input type="hidden" id="propertyType" name="propertyType" value="Rental / Managed Property" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="requestRole">Role</label>
+              <select id="requestRole" name="role" class="form-control" data-detail-label="Role">
+                <option value="">Select a role</option>
+                <option>Property Manager</option>
+                <option>Leasing or Maintenance Coordinator</option>
+                <option>Real Estate Agent or Broker</option>
+                <option>Owner or Investor</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="requestCompany">Company</label>
+              <input type="text" id="requestCompany" name="company" class="form-control" data-detail-label="Company" maxlength="150" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="requestDeadline">Target Completion Date</label>
+            <input type="date" id="requestDeadline" name="priority" class="form-control" data-detail-label="Target completion date" />
+          </div>
+
+          <div class="form-group">
+            <label for="projectDesc">Work Requested *</label>
+            <textarea id="projectDesc" name="description" maxlength="9500" rows="4" class="form-control" required placeholder="List the repairs or updates you need."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="projectFiles">Photos or Videos (Optional — Max 5 files, 25MB each, 30MB total)</label>
+            <div class="file-drop-zone" id="fileDropZone">
+              <input type="file" id="projectFiles" name="files" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4,video/quicktime" multiple />
+              <p class="drop-title">Choose photos or videos</p>
+            </div>
+            <ul class="file-preview-list" id="filePreviewList"></ul>
+          </div>
+
+          <div id="formFeedback" class="form-feedback" role="alert" hidden></div>
+
+          <button type="submit" class="btn btn-navy btn-block" id="submitBtn">
+            SEND WORK REQUEST
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <img src="/assets/aci-logo.svg" alt="Absolute Custom Installations" class="footer-logo" />
+        <p class="footer-tagline">Repair • Remodel • Renovate</p>
+        <p class="footer-copy">Serving Galveston County and surrounding Houston–Galveston communities.</p>
+      </div>
+      <div>
+        <h4>Services</h4>
+        <ul class="footer-links">
+          <li><a href="/#svc-repair">Repair Services</a></li>
+          <li><a href="/#svc-remodel">Remodeling</a></li>
+          <li><a href="/#svc-renovate">Renovations</a></li>
+          <li><a href="/property-managers">Property Managers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul class="footer-links">
+          <li><a href="tel:4099190038">409-919-0038</a></li>
+          <li><a href="/#contact">Request Service Online</a></li>
+          <li><a href="mailto:acibuildstx@gmail.com">Email ACI Directly</a></li>
+          <li><a href="/admin.html">Owner Portal</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 Absolute Custom Installations. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <script src="/js/site-navigation.js" defer></script>
+  <script src="/js/ui-utils.js" defer></script>
+  <script src="/js/service-form.js" defer></script>
+</body>
+</html>
