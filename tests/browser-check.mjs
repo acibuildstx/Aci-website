@@ -99,6 +99,10 @@ try {
  const response=await page.request.get(base+'/api/admin/state');assert.equal(response.status(),503);for(const path of ['/admin','/admin.html','/admin/'])assert.equal((await page.request.get(base+path)).status(),503);results.push('Real Pages local runtime blocks unconfigured admin aliases and API');
  // Owner UI tested with mocked auth-protected responses, not a real Cloudflare login.
  await page.route('**/admin.html',r=>r.fulfill({contentType:'text/html',body:readFileSync(new URL('../public/admin.html',import.meta.url),'utf8')}));
+ const requestId = 'inq_00000000-0000-4000-8000-000000000001';
+ await page.route('**/api/admin/inquiries', r => r.fulfill({json:{inquiries:[
+  {id:requestId,name:'Synthetic Customer',service:'Repair',location:'100 Example Street'}
+ ],next:null}}));
  const starter=[{slug:'kitchens',name:'Kitchen " <b>test</b>',visible:true,photos:[{id:'cover',url:'photos/kitchens/kitchen-cover.webp',caption:'" onfocus="bad()',is_cover:true, before_url:'photos/kitchens/kitchen-03.webp'},{id:'second',url:'photos/kitchens/kitchen-02.webp',caption:'Second'}]},{slug:'elsewhere',name:'Elsewhere',visible:true,photos:[]}];
  let saved, conflict = false, saveCount = 0;
  await page.route('**/api/admin/state',async r=>{
@@ -117,6 +121,11 @@ try {
  const kitchensCategory = page.getByRole('button', {name: /^Kitchen/});
  await kitchensCategory.press('Enter');
  assert.equal(await kitchensCategory.getAttribute('aria-pressed'), 'true');
+ const estimatorLink = page.getByRole('link', {name:'Open in Estimator'});
+ assert.equal(await estimatorLink.getAttribute('href'), `https://app.acibuildstx.com/?inquiryId=${requestId}`);
+ assert.equal(await estimatorLink.getAttribute('target'), '_blank');
+ assert.equal(await estimatorLink.getAttribute('rel'), 'noopener');
+ results.push('Owner request link carries only the inquiry reference');
  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Admin overflow ${width}`);}
  await page.locator('[data-move-p="1"]').first().click();await page.locator('#saveDraftBtn').click();await page.waitForFunction(()=>document.querySelector('#adminStatus').textContent.includes('Draft Saved'));assert.equal(saved.categories[0].photos[0].caption,'Second');
  await page.locator('[data-cover="1"]').click();await page.locator('[data-hero="0"]').click();await page.locator('#publishLiveBtn').click();await page.waitForFunction(()=>document.querySelector('#adminStatus').textContent.includes('Published Live'));assert.equal(saved.mode,'publish');assert.equal(saved.revision,'owner-photos-v2');assert.equal(saved.heroImage,'photos/kitchens/kitchen-cover.webp');assert.equal(saved.categories[0].photos[0].is_cover,true);

@@ -59,7 +59,9 @@
       setStatus("Gallery database connected; uploads require R2");
     } catch (error) {
       setStatus(error.message || "Unable to load gallery. Reload after signing in.");
-      document.querySelectorAll("button, input, select").forEach(el => el.disabled = true);
+      document.querySelectorAll("button, input, select").forEach(el => {
+        if (!el.closest(".inquiry-panel")) el.disabled = true;
+      });
       return;
     }
     renderCategories();
@@ -422,4 +424,49 @@
 
   updateSaveControls();
   init();
+})();
+
+(function () {
+  const list = document.getElementById("inquiriesList");
+  const status = document.getElementById("inquiriesStatus");
+  const load = document.getElementById("loadInquiriesBtn");
+  let cursor = null;
+
+  async function loadInquiries() {
+    load.disabled = true;
+    try {
+      const path = cursor ? `/api/admin/inquiries?after=${encodeURIComponent(cursor)}` : "/api/admin/inquiries";
+      const response = await fetch(path, { cache: "no-store" });
+      if (!response.ok) throw new Error("Unable to load service requests.");
+      const { inquiries, next } = await response.json();
+      for (const inquiry of inquiries) {
+        const row = document.createElement("li");
+        const summary = document.createElement("span");
+        summary.textContent = [inquiry.name, inquiry.service, inquiry.location].join(" · ");
+        const link = document.createElement("a");
+        const url = new URL("https://app.acibuildstx.com/");
+        url.searchParams.set("inquiryId", inquiry.id);
+        link.href = url.href;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.className = "btn btn-outline-gold btn-sm";
+        link.textContent = "Open in Estimator";
+        row.append(summary, link);
+        list.append(row);
+      }
+      cursor = next;
+      status.textContent = list.children.length ? "" : "No service requests yet.";
+      load.hidden = !cursor;
+      load.textContent = "Load more requests";
+    } catch {
+      status.textContent = "Unable to load service requests.";
+      load.hidden = false;
+      load.textContent = "Retry loading requests";
+    } finally {
+      load.disabled = false;
+    }
+  }
+
+  load.addEventListener("click", loadInquiries);
+  loadInquiries();
 })();
