@@ -32,8 +32,13 @@ try {
  const requestLinks = page.locator('.service-request-link');
  assert.deepEqual((await requestLinks.allTextContents()).map(text => text.trim()), ['Request Repair','Request Remodel','Request Renovation']);
  assert.equal(await page.locator('.site-footer').getByText(/and rental services/i).count(), 0);
- assert.deepEqual(await page.locator('#primaryNav a').allTextContents(), ['Our Work','Services','About ACI','Contact']);
- for (const link of await page.locator('#primaryNav a, .pillars-nav-bar a').all()) {
+ const navLinks = page.locator('#primaryNav a');
+ assert.deepEqual(await navLinks.allTextContents(), ['Our Work','Services','Property Managers','About ACI','Reviews','Contact']);
+ assert.deepEqual(await navLinks.evaluateAll(links => links.map(link => link.getAttribute('href'))), ['#portfolio','#services','/property-managers','#about','/reviews','#contact']);
+ for (const path of ['/property-managers', '/reviews']) {
+  assert.equal((await page.request.get(base + path)).status(), 200);
+ }
+ for (const link of await page.locator('#primaryNav a[href^="#"], .pillars-nav-bar a[href^="#"]').all()) {
   const href = await link.getAttribute('href');
   assert.equal(await page.locator(href).count(), 1);
  }

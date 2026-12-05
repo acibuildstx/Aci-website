@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="icon" href="/assets/aci-logo.svg" type="image/svg+xml" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Property Managers | Absolute Custom Installations</title>
@@ -104,7 +105,7 @@
           <div class="form-row">
             <div class="form-group">
               <label for="requestRole">Role</label>
-              <select id="requestRole" class="form-control" data-detail-label="Role">
+              <select id="requestRole" name="role" class="form-control" data-detail-label="Role">
                 <option value="">Select a role</option>
                 <option>Property Manager</option>
                 <option>Leasing or Maintenance Coordinator</option>
@@ -114,13 +115,13 @@
             </div>
             <div class="form-group">
               <label for="requestCompany">Company</label>
-              <input type="text" id="requestCompany" class="form-control" data-detail-label="Company" maxlength="150" />
+              <input type="text" id="requestCompany" name="company" class="form-control" data-detail-label="Company" maxlength="150" />
             </div>
           </div>
 
           <div class="form-group">
             <label for="requestDeadline">Target Completion Date</label>
-            <input type="date" id="requestDeadline" class="form-control" data-detail-label="Target completion date" />
+            <input type="date" id="requestDeadline" name="priority" class="form-control" data-detail-label="Target completion date" />
           </div>
 
           <div class="form-group">

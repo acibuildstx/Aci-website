@@ -17,6 +17,21 @@ export async function onRequestPost({ request, env }) {
     fields[key] = String(fd.get(key) || '').trim();
     if (!fields[key] || fields[key].length > max) throw new HttpError(400, `Please provide a valid ${key}.`);
   }
+  if (fields.service === 'Property Management') {
+    const optionalFields = [
+      ['role', 'Role', 50],
+      ['company', 'Company', 150],
+      ['priority', 'Target completion date', 10]
+    ];
+    const details = [];
+    for (const [key, label, max] of optionalFields) {
+      const value = String(fd.get(key) || '').trim();
+      if (value.length > max) throw new HttpError(400, `Please provide a valid ${label.toLowerCase()}.`);
+      if (value) details.push(`${label}: ${value}`);
+    }
+    fields.description = [...details, fields.description].join('\n');
+    if (fields.description.length > limits.description) throw new HttpError(400, 'Please provide a valid description.');
+  }
   const { name, phone, email, location, service, propertyType, description } = fields;
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) || !/^[+\d\s().-]{7,40}$/.test(phone) || phone.replace(/\D/g, '').length < 7) throw new HttpError(400, 'Please provide a valid phone number and email address.');
   if (!['Repair','Remodel','Renovate','Property Maintenance & Rental Services','Property Maintenance','Property Management','Other'].includes(service) || !['Residential','Commercial','Rental / Managed Property'].includes(propertyType)) throw new HttpError(400, 'Please select a valid service and property type.');
