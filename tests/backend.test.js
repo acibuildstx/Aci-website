@@ -6,6 +6,7 @@ import { generateKeyPair, exportJWK, SignJWT } from 'jose';
 import { onRequest as middleware } from '../functions/_middleware.js';
 import { onRequestPost as submit } from '../functions/api/submit-inquiry.js';
 import { onRequestPost as save, onRequestGet as state } from '../functions/api/admin/state.js';
+import { onRequestGet as listInquiries } from '../functions/api/admin/inquiries.js';
 import { onRequestGet as gallery } from '../functions/api/gallery.js';
 import { onRequestPost as upload } from '../functions/api/admin/upload.js';
 import { onRequestGet as privateMedia } from '../functions/api/media/[token].js';
@@ -17,6 +18,7 @@ function database() {
   const db = new DatabaseSync(':memory:'); db.exec(schema); db.exec(schema);
   function prepare(sql) { let values = []; return {
     bind(...v) { values = v; return this; },
+    async all() { return { results: db.prepare(sql).all(...values) }; },
     async first() { return db.prepare(sql).get(...values) || null; },
     async run() { const { changes } = db.prepare(sql).run(...values); return { success: true, meta: { changes } }; }
   }; }
@@ -256,4 +258,29 @@ test('native property manager submission keeps optional details in the saved req
   e.ACI_DB.db.prepare('SELECT description FROM inquiries WHERE id = ?').get(inquiryId).description,
   'Role: Property Manager\nCompany: Example Management\nTarget completion date: 2026-12-15\nRepair the closet rod.'
  );
+});
+
+
+test('owner inquiry list paginates by stable request order and omits extra customer data', async () => {
+  const e = env();
+  e.OWNER_PASSWORD = 'synthetic-owner-password';
+  const path = '/api/admin/inquiries';
+  assert.equal((await run(listInquiries, request(path), e)).status, 401);
+  const headers = { Authorization: 'Basic ' + Buffer.from('owner:' + e.OWNER_PASSWORD).toString('base64') };
+  const insert = e.ACI_DB.db.prepare('INSERT INTO inquiries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  const ids = Array.from({ length: 26 }, (_, index) =>
+    `inq_00000000-0000-4000-8000-${String(index).padStart(12, '0')}`);
+  for (const id of ids) {
+    insert.run(id, 'Test customer', '4095550100', 'customer@example.com', 'Example Street',
+      'Repair', 'Residential', 'Example work', '2026-12-05T12:00:00Z');
+  }
+  const first = await run(listInquiries, request(path, null, headers), e);
+  assert.equal(first.headers.get('Cache-Control'), 'no-store');
+  const page = await first.json();
+  assert.deepEqual(page.inquiries.map(row => row.id), ids.slice(1).reverse());
+  assert.deepEqual(Object.keys(page.inquiries[0]).sort(), ['created_at', 'id', 'location', 'name', 'service']);
+  const second = await run(listInquiries, request(`${path}?after=${page.next}`, null, headers), e);
+  const rest = await second.json();
+  assert.deepEqual(rest.inquiries.map(row => row.id), [ids[0]]);
+  assert.equal(rest.next, null);
 });
