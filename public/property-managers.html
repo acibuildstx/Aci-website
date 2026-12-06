@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
-  <link rel="stylesheet" href="/css/styles.css?v=mobile-actions" />
+  <link rel="stylesheet" href="/css/styles.css?v=mobile-v2" />
 </head>
 <body>
   <header class="site-header" id="top">
@@ -51,7 +51,7 @@
   </header>
 
   <main id="main">
-    <section class="section">
+    <section class="section" id="property-management">
       <div class="container">
         <h1 class="section-title">Property Maintenance &amp; Make-Readies</h1>
         <p class="reviews-intro">Absolute Custom Installations handles punch lists, rental turnovers, house flip updates, and ongoing repairs for property managers and real estate teams across Galveston County and nearby communities, including Kemah, Seabrook, San Leon, and Bacliff.</p>
@@ -65,6 +65,7 @@
           <li><h2>House Flips</h2><p>Coordinate repairs and updates before listing, from flooring and doors to cabinetry and finish work.</p></li>
           <li><h2>Maintenance &amp; Repairs</h2><p>Send individual repair requests or group several jobs for one visit.</p></li>
         </ul>
+        <div class="pm-photo-strip" aria-label="Property maintenance photos" hidden></div>
       </div>
     </section>
     <section class="section contact-section" id="work-request">
@@ -189,8 +190,18 @@
     <a href="#request">Request</a>
   </nav>
 
-  <script src="/js/site-navigation.js?v=mobile-actions" defer></script>
+  <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Project photo viewer">
+    <div class="lightbox-backdrop" id="lightboxCloseBg"></div>
+    <div class="lightbox-dialog">
+      <button class="lightbox-close" id="lightboxClose" aria-label="Close Viewer">✕</button>
+      <div class="lightbox-media" id="lightboxMedia"></div>
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+  <script src="/js/site-navigation.js?v=mobile-v2" defer></script>
   <script src="/js/ui-utils.js" defer></script>
+  <script src="/js/site-config.js?v=mobile-v2" defer></script>
+  <script src="/js/app.js?v=mobile-v2" defer></script>
   <script src="/js/service-form.js?v=access-notes" defer></script>
 </body>
 </html>
