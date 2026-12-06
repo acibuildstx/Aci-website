@@ -47,7 +47,8 @@
   if (!group) return;
   const mobile = matchMedia("(max-width: 768px)");
   const buttons = Array.from(group.querySelectorAll("button"));
-  let active = buttons[0];
+  const tabForHash = hash => buttons.find(button => `#${button.getAttribute("aria-controls")}` === hash);
+  let active = tabForHash(location.hash) || buttons[0];
   function update() {
     group.hidden = !mobile.matches;
     for (const button of buttons) {
@@ -58,6 +59,20 @@
   }
   for (const button of buttons) button.addEventListener("click", () => {
     active = button;
+    update();
+  });
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (!link || !mobile.matches || link.origin !== location.origin || link.pathname !== location.pathname) return;
+    const target = tabForHash(link.hash);
+    if (!target) return;
+    active = target;
+    update();
+  });
+  window.addEventListener("hashchange", () => {
+    const target = tabForHash(location.hash);
+    if (!target) return;
+    active = target;
     update();
   });
   mobile.addEventListener("change", update);
