@@ -22,10 +22,10 @@ window.ACI_CONFIG = {
   about: {
     eyebrow: "ABOUT ACI",
     headline: "25 Years of Hands-On Experience in the Construction Industry.",
-    body: "Absolute Custom Installations was built on a straightforward promise: show up as promised, communicate clearly, and deliver honest workmanship on every job, from a single door repair to a whole-home renovation. Serving homeowners, businesses, and property managers across Galveston County.",
+    body: "We show up as promised, communicate clearly, and do honest work. We handle repairs and property maintenance for homeowners, businesses, and property managers across Galveston County.",
     pillars: [
       { label: "Hands-On Workmanship", detail: "One dependable contractor for carpentry, tile, cabinetry, painting, exteriors, and structural work." },
-      { label: "Coastal Craftsmanship", detail: "Materials and installation methods suited for Galveston County humidity and weather." },
+      { label: "Built for Local Weather", detail: "Materials and installation methods suited for Galveston County humidity and weather." },
       { label: "Clear Communication", detail: "Straightforward scopes, documented progress, and direct owner accountability." }
     ]
   },
