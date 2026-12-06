@@ -33,12 +33,11 @@ try {
   assert.ok(await featuredImage.evaluate(img => img.decode().then(() => img.naturalWidth > 0)));
  }
  results.push('Property Maintenance uses the water heater in the slide and thumbnail at 1440px and 390px; hero retains its source');
- const requestLinks = page.locator('.service-request-link');
- assert.deepEqual((await requestLinks.allTextContents()).map(text => text.trim()), ['Request Repair','Request Remodel','Request Renovation']);
+ assert.equal(await page.locator('#services').count(), 0);
  assert.equal(await page.locator('.site-footer').getByText(/and rental services/i).count(), 0);
  const navLinks = page.locator('#primaryNav a');
- assert.deepEqual(await navLinks.allTextContents(), ['Our Work','Services','Property Managers','About ACI','Reviews','Contact']);
- assert.deepEqual(await navLinks.evaluateAll(links => links.map(link => link.getAttribute('href'))), ['#portfolio','#services','/property-managers','#about','/reviews','#contact']);
+ assert.deepEqual(await navLinks.allTextContents(), ['Our Work','Request Estimate','Property Managers','About ACI','Reviews','Call 409-919-0038']);
+ assert.deepEqual(await navLinks.evaluateAll(links => links.map(link => link.getAttribute('href'))), ['#portfolio','#contact','/property-managers','#about','/reviews','tel:4099190038']);
  for (const path of ['/property-managers', '/reviews']) {
   assert.equal((await page.request.get(base + path)).status(), 200);
  }
@@ -51,9 +50,6 @@ try {
  for (const width of [320,360,390,720,768,960,1024,1440]) {
   await page.setViewportSize({width,height:900});await page.waitForTimeout(80);
   const overflow=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,view:innerWidth}));assert.ok(overflow.scroll<=width,`Overflow at ${width}: ${JSON.stringify(overflow)}`);
-  for (const link of await requestLinks.all()) {
-   assert.ok(await link.evaluate(el => el.offsetHeight >= 44 && el.offsetWidth < el.parentElement.clientWidth));
-  }
   assert.equal(await page.locator('img').evaluateAll(imgs=>imgs.filter(i=>i.complete && !i.naturalWidth).length),0);
   if(width===390){await page.locator('#mobileMenuBtn').click();assert.equal(await page.locator('#mobileMenuBtn').getAttribute('aria-expanded'),'true');await page.locator('#primaryNav a[href="#contact"]').click();assert.equal(await page.locator('#mobileMenuBtn').getAttribute('aria-expanded'),'false');}
   results.push(`Homepage ${width}px: no horizontal overflow or broken loaded images`);
@@ -84,7 +80,7 @@ try {
  await page.route('**/api/gallery',r=>r.fulfill({json:{initialized:true,categories:[],heroImage:null}}));await page.reload();await page.waitForTimeout(100);assert.equal(await page.locator('.gallery-tab').count(),0);assert.equal(await page.locator('.photo-card').count(),0);results.push('Empty published gallery does not resurrect starter photos');
  await page.locator('#custName').fill('Test Customer');await page.locator('#custPhone').fill('4099190038');await page.locator('#custEmail').fill('test@example.com');await page.locator('#custLocation').fill('Galveston');await page.locator('#projectDesc').fill('Test only');
  await page.route('**/api/submit-inquiry',r=>r.fulfill({status:201,json:{saved:true,notification:'failed',inquiryId:'test-reference'}}));await page.locator('#submitBtn').click();await page.locator('#formFeedback').waitFor();assert.ok((await page.locator('#formFeedback').textContent()).includes('notification failed'));assert.ok(!(await page.locator('#formFeedback').textContent()).includes('securely sent'));results.push('Saved request with failed email shows accurate warning and reference');
- await requestLinks.last().click();
+ await page.locator('#serviceType').selectOption('Renovate');
  assert.equal(await page.locator('#serviceType').inputValue(), 'Renovate');
  await page.locator('#custName').fill('Test Customer');
  await page.locator('#custPhone').fill('4099190038');
