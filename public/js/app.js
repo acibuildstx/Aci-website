@@ -2,7 +2,7 @@
   const cfg = window.ACI_CONFIG;
   const esc = window.ACI_UI.escape;
   let categories = [];
-  let activeSlug = "property-maintenance";
+  let activeSlug = "";
   let featuredTimer;
   let featuredIndex = 0;
   const featuredOrder = ["property-maintenance", "flooring", "tile", "painting", "carpentry", "fences", "decks", "kitchens", "bathrooms"];
@@ -50,6 +50,10 @@
     if (!initialized) {
       categories = cfg.starterCategories.filter(c => c.visible && c.photos.length);
     }
+    const maintenance = categories.find(category => category.slug === "property-maintenance");
+    renderMaintenanceStrip(maintenance);
+    if (!document.getElementById("galleryTabs")) return;
+    categories = categories.filter(category => category.slug !== "property-maintenance");
     categories.sort((a, b) => {
       const rank = slug => featuredOrder.indexOf(slug) < 0 ? 100 : featuredOrder.indexOf(slug);
       return rank(a.slug) - rank(b.slug) || (a.sort_order ?? 0) - (b.sort_order ?? 0);
@@ -60,6 +64,23 @@
     renderGalleryControls();
     renderActiveCategory();
     setupFeaturedCarousel();
+  }
+
+  function renderMaintenanceStrip(category) {
+    const strip = document.querySelector(".pm-photo-strip");
+    if (!strip || !category) return;
+    for (const photo of category.photos.slice(0, 8)) {
+      const button = document.createElement("button");
+      button.type = "button";
+      const image = document.createElement("img");
+      image.src = resolveMediaUrl(photo.url);
+      image.alt = photo.caption || `Property maintenance project ${strip.children.length + 1}`;
+      image.loading = "lazy";
+      button.append(image);
+      button.addEventListener("click", () => openLightbox(photo, category.name));
+      strip.append(button);
+    }
+    strip.hidden = false;
   }
 
   function setupFeaturedCarousel() {
@@ -154,7 +175,6 @@
     // Gallery limits can be adjusted per category without changing the others.
     // The owner's three preferred images should be first in each photos array.
     const photoLimits = {
-      "property-maintenance": 8,
       "flooring": 10,
       "tile": 10,
       "renovations": 7
@@ -250,13 +270,13 @@
     document.getElementById("lightboxClose").onclick = closeLightbox;
     document.getElementById("lightboxCloseBg").onclick = closeLightbox;
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeLightbox();
+      if (e.key === "Escape" && !document.getElementById("lightbox").hidden) closeLightbox();
       if (e.key === "Tab" && !document.getElementById("lightbox").hidden) { e.preventDefault(); document.getElementById("lightboxClose").focus(); }
     });
   }
 
 
-  renderStaticSections();
+  if (document.getElementById("heroImg")) renderStaticSections();
   setupPresetsAndLightbox();
   loadGalleryData();
 })();

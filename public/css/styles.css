@@ -241,7 +241,7 @@ img { max-width: 100%; display: block; }
    HERO SECTION (Approved Revision #2, #3, #5)
    ========================================================================== */
 .hero-section {
-  padding: clamp(2.5rem, 5vw, 4.25rem) 0;
+  padding: clamp(1.5rem, 2.5vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4.25rem);
   border-bottom: var(--border-thin);
 }
 
@@ -249,7 +249,7 @@ img { max-width: 100%; display: block; }
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   gap: 3rem;
-  align-items: center;
+  align-items: start;
 }
 
 .hero-title {
@@ -307,7 +307,9 @@ img { max-width: 100%; display: block; }
 }
 
 .hero-media-frame img {
+  display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   background: var(--bg-elevated);
@@ -1064,4 +1066,32 @@ section[id] { scroll-margin-top: 145px; }
   body:has(form :is(input, textarea, select):focus) .mobile-actions,
   body:has(#lightbox:not([hidden])) .mobile-actions,
   .mobile-actions[data-overlap] { visibility: hidden; }
+}
+
+.service-tabs { display: none; }
+.pm-photo-strip:not([hidden]) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(9rem, 42vw, 13rem);
+  gap: .75rem;
+  max-width: 100%;
+  grid-column: 1 / -1;
+  margin-top: 1rem;
+  overflow-x: auto;
+  padding: .25rem;
+  scroll-snap-type: x proximity;
+}
+.pm-photo-strip button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.pm-photo-strip img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+@media (max-width: 768px) {
+  .service-tabs:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin-bottom: .75rem; }
+  .service-tabs button { min-height: 44px; padding: .25rem; font: inherit; border: 1px solid currentColor; cursor: pointer; }
+  .service-tabs button[aria-pressed="true"] { background: #10233f; color: white; }
+  .services-triad .service-card[hidden] { display: none; }
 }

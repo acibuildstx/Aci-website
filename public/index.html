@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
-  <link rel="stylesheet" href="/css/styles.css?v=mobile-actions" />
+  <link rel="stylesheet" href="/css/styles.css?v=mobile-v3" />
 </head>
 <body>
   <!-- A. PROMINENT ARCHITECTURAL HEADER & CLICKABLE PILLARS ROW -->
@@ -134,6 +134,11 @@
           </p>
         </div>
 
+        <div class="service-tabs" role="group" aria-label="Service type" hidden>
+          <button type="button" aria-controls="svc-repair" aria-pressed="true">01 Repair</button>
+          <button type="button" aria-controls="svc-remodel" aria-pressed="false">02 Remodel</button>
+          <button type="button" aria-controls="svc-renovate" aria-pressed="false">03 Renovate</button>
+        </div>
         <div class="services-triad" id="servicesTriad">
           <article class="service-card" id="svc-repair">
             <div>
@@ -251,6 +256,7 @@
                 REQUEST PROPERTY MAINTENANCE <span aria-hidden="true">→</span>
               </a>
             </div>
+            <div class="pm-photo-strip" aria-label="Property maintenance photos" hidden></div>
           </div>
         </div>
       </div>
@@ -404,6 +410,7 @@
   </footer>
 
   <nav class="mobile-actions" aria-label="Quick contact">
+    <a href="tel:4099190038">Call</a>
     <a class="mobile-actions-text" href="sms:4099190038">Text Thomas</a>
     <a href="#contact">Request</a>
   </nav>
@@ -419,9 +426,9 @@
   </div>
 
   <script src="/js/ui-utils.js"></script>
-  <script src="/js/site-config.js?v=flooring-hero-v1"></script>
-  <script src="/js/site-navigation.js?v=mobile-actions"></script>
-  <script src="/js/app.js?v=property-managers-v1"></script>
+  <script src="/js/site-config.js?v=mobile-v2"></script>
+  <script src="/js/site-navigation.js?v=mobile-v2"></script>
+  <script src="/js/app.js?v=mobile-v2"></script>
   <script src="/js/share.js" defer></script>
   <script src="/js/service-form.js" defer></script>
 </body>
