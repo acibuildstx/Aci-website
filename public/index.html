@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
-  <link rel="stylesheet" href="/css/styles.css?v=mobile-v3" />
+  <link rel="stylesheet" href="/css/styles.css?v=unified-services-v1" />
 </head>
 <body>
   <!-- A. PROMINENT ARCHITECTURAL HEADER & CLICKABLE PILLARS ROW -->
@@ -134,56 +134,17 @@
           </p>
         </div>
 
-        <div class="service-tabs" role="group" aria-label="Service type" hidden>
-          <button type="button" aria-controls="svc-repair" aria-pressed="true">01 Repair</button>
-          <button type="button" aria-controls="svc-remodel" aria-pressed="false">02 Remodel</button>
-          <button type="button" aria-controls="svc-renovate" aria-pressed="false">03 Renovate</button>
-        </div>
-        <div class="services-triad" id="servicesTriad">
-          <article class="service-card" id="svc-repair">
-            <div>
-              <span class="service-code">01</span>
-              <h3>REPAIR</h3>
-              <p class="service-sub">Everyday Property Problems &amp; Practical Solutions</p>
-              <p class="service-desc">ACI handles handyman repairs, preventive maintenance, and carpentry for homes and businesses.</p>
-              <ul class="service-list">
-                <li>Door, window, trim, siding, and drywall repair</li>
-                <li>Interior and exterior punch lists</li>
-                <li>Plumbing and electrical fixture replacements</li>
-                <li>General property repairs and upkeep</li>
-              </ul>
-            </div>
-            <a href="#contact" class="btn btn-outline-gold btn-sm service-request-link" data-preset-service="Repair">Request Repair</a>
-          </article>
-          <article class="service-card" id="svc-remodel">
-            <div>
-              <span class="service-code">02</span>
-              <h3>REMODEL</h3>
-              <p class="service-sub">Targeted Upgrades &amp; Interior/Exterior Craftsmanship</p>
-              <p class="service-desc">From new floors to kitchen remodels and bathroom renovations, ACI updates indoor and outdoor spaces for coastal Texas living.</p>
-              <ul class="service-list">
-                <li>Hardwood and luxury vinyl plank (LVP) flooring installation</li>
-                <li>Custom cabinetry, countertops, and tile installation</li>
-                <li>Custom decks, covered patios, and fencing</li>
-              </ul>
-            </div>
-            <a href="#contact" class="btn btn-outline-gold btn-sm service-request-link" data-preset-service="Remodel">Request Remodel</a>
-          </article>
-          <article class="service-card" id="svc-renovate">
-            <div>
-              <span class="service-code">03</span>
-              <h3>RENOVATE</h3>
-              <p class="service-sub">Improvements and structural construction</p>
-              <p class="service-desc">Renovations, structural construction, and storm recovery, from framing to final finish.</p>
-              <ul class="service-list">
-                <li>Whole-home and multi-room renovations</li>
-                <li>Structural framing, subfloors, and layout reconfiguration</li>
-                <li>Drywall installation and commercial build-outs</li>
-              </ul>
-            </div>
-            <a href="#contact" class="btn btn-outline-gold btn-sm service-request-link" data-preset-service="Renovate">Request Renovation</a>
-          </article>
-        </div>
+        <article class="service-card unified-service-card" id="svc-repair">
+          <span class="service-code">REPAIR • REMODEL • RENOVATE</span>
+          <h3>Complete Residential &amp; Commercial Contracting</h3>
+          <p class="service-sub">25+ Years of Hands-On Trade Experience Across Galveston County</p>
+          <ul class="service-list unified-service-list">
+            <li><strong>Repair:</strong> Doors, windows, trim, siding, drywall, fixture swaps, and interior/exterior punch lists.</li>
+            <li id="svc-remodel"><strong>Remodel:</strong> Hardwood &amp; LVP flooring, kitchen and bath updates, custom tile, decks, patios, and fences.</li>
+            <li id="svc-renovate"><strong>Renovate:</strong> Multi-room and whole-home renovations, structural framing, subfloors, and commercial build-outs.</li>
+          </ul>
+          <a href="#contact" class="btn btn-navy service-request-link">Request Service or Estimate</a>
+        </article>
       </div>
     </section>
 
@@ -427,7 +388,7 @@
 
   <script src="/js/ui-utils.js"></script>
   <script src="/js/site-config.js?v=mobile-v2"></script>
-  <script src="/js/site-navigation.js?v=mobile-v2"></script>
+  <script src="/js/site-navigation.js?v=unified-services-v1"></script>
   <script src="/js/app.js?v=mobile-v2"></script>
   <script src="/js/share.js" defer></script>
   <script src="/js/service-form.js" defer></script>
