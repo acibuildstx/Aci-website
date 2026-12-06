@@ -11,10 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
-  <link rel="stylesheet" href="/css/styles.css?v=mobile-v2" />
+  <link rel="stylesheet" href="/css/styles.css?v=split-header-v2" />
 </head>
 <body>
-  <header class="site-header" id="top">
+  <header class="site-header split-header" id="top">
     <div class="container header-main">
       <a href="/" class="brand-lockup" aria-label="Absolute Custom Installations Home">
         <img src="/assets/aci-logo.svg" alt="ACI Roofline Emblem" class="brand-logo" />
@@ -23,29 +23,28 @@
           <span class="brand-sub">Galveston County, Texas</span>
         </div>
       </a>
-
       <button class="mobile-menu-toggle" id="mobileMenuBtn" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle Menu">
         <span></span><span></span><span></span>
       </button>
-
       <nav class="primary-nav" id="primaryNav" aria-label="Primary Navigation">
-        <a href="/#portfolio">Our Work</a>
         <a href="/#services">Services</a>
-        <a href="/property-managers" aria-current="page">Property Managers</a>
-        <a href="/#about">About ACI</a>
-        <a href="/reviews">Reviews</a>
-        <a href="/#contact">Contact</a>
+        <a href="/#portfolio">Our Work</a>
+        <a href="#work-request" class="nav-cta">Request Estimate</a>
+        <a href="/property-managers" class="mobile-only-link" aria-current="page">Property Managers</a>
+        <a href="/#about" class="mobile-only-link">About ACI</a>
+        <a href="/reviews" class="mobile-only-link">Reviews</a>
+        <a href="tel:4099190038" class="mobile-only-link">Call 409-919-0038</a>
       </nav>
     </div>
-
-    <!-- Centered Clickable Repair • Remodel • Renovate Navigation Row -->
-    <nav class="pillars-nav-bar" aria-label="Principal Service Pillars">
+    <nav class="pillars-nav-bar" aria-label="Additional Pages">
       <div class="container pillars-nav-inner">
-        <a href="/#svc-repair" class="pillar-nav-link">REPAIR</a>
+        <a href="/property-managers" class="pillar-nav-link" aria-current="page">Property Managers</a>
         <span class="pillar-sep" aria-hidden="true">•</span>
-        <a href="/#svc-remodel" class="pillar-nav-link">REMODEL</a>
+        <a href="/#about" class="pillar-nav-link">About ACI</a>
         <span class="pillar-sep" aria-hidden="true">•</span>
-        <a href="/#svc-renovate" class="pillar-nav-link">RENOVATE</a>
+        <a href="/reviews" class="pillar-nav-link">Reviews</a>
+        <span class="pillar-sep" aria-hidden="true">•</span>
+        <a href="tel:4099190038" class="pillar-nav-link pillar-phone" aria-label="Call 409-919-0038">409-919-0038</a>
       </div>
     </nav>
   </header>
