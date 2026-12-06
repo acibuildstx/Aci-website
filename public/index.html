@@ -66,7 +66,6 @@
         <span></span><span></span><span></span>
       </button>
       <nav class="primary-nav" id="primaryNav" aria-label="Primary Navigation">
-        <a href="#services">Services</a>
         <a href="#portfolio">Our Work</a>
         <a href="#contact" class="nav-cta">Request Estimate</a>
         <a href="/property-managers" class="mobile-only-link">Property Managers</a>
@@ -77,13 +76,13 @@
     </div>
     <nav class="pillars-nav-bar" aria-label="Additional Pages">
       <div class="container pillars-nav-inner">
-        <a href="/property-managers" class="pillar-nav-link">Property Managers</a>
-        <span class="pillar-sep" aria-hidden="true">•</span>
         <a href="#about" class="pillar-nav-link">About ACI</a>
         <span class="pillar-sep" aria-hidden="true">•</span>
         <a href="/reviews" class="pillar-nav-link">Reviews</a>
         <span class="pillar-sep" aria-hidden="true">•</span>
         <a href="tel:4099190038" class="pillar-nav-link pillar-phone" aria-label="Call 409-919-0038">409-919-0038</a>
+        <span class="pillar-sep" aria-hidden="true">•</span>
+        <a href="/property-managers" class="pillar-nav-link">Property Managers</a>
       </div>
     </nav>
   </header>
@@ -102,11 +101,11 @@
             <a href="tel:4099190038" class="btn btn-outline-gold">CALL NOW: 409-919-0038</a>
           </div>
           <div class="hero-trust-strip">
-            <div class="trust-item"><strong>25+ Years</strong><span>Hands-On Trade Experience</span></div>
+            <div class="trust-item"><strong>25 Years of Experience</strong></div>
             <div class="trust-divider"></div>
-            <div class="trust-item"><strong>Residential &amp; Commercial</strong><span>One Cohesive Contractor</span></div>
+            <div class="trust-item"><strong>Residential &amp; Commercial</strong></div>
             <div class="trust-divider"></div>
-            <div class="trust-item"><strong>Galveston County</strong><span>Local Coastal Knowledge</span></div>
+            <div class="trust-item"><strong>Galveston County</strong></div>
           </div>
         </div>
         <div class="hero-media-frame">
@@ -120,32 +119,6 @@
     </section>
 
     <!-- Principal services -->
-    <section class="section services-section" id="services">
-      <div class="container">
-        <div class="section-header-split">
-          <div>
-            <p class="eyebrow">WHAT WE DO</p>
-            <h2 class="section-title">From everyday repairs to full renovations.</h2>
-          </div>
-          <p class="section-intro">
-            Practical workmanship and straightforward scopes for homes, rentals, and commercial properties across Galveston County.
-          </p>
-        </div>
-
-        <article class="service-card unified-service-card" id="svc-repair">
-          <span class="service-code">25+ YEARS HANDS-ON TRADE EXPERIENCE</span>
-          <h3>Repair • Remodel • Renovate</h3>
-          <p class="service-sub">Repairing what makes sense and replacing only when necessary.</p>
-          <ul class="service-list unified-service-list">
-            <li><strong>Repair:</strong> Doors, windows, trim, siding, drywall, fixture swaps, and interior/exterior punch lists.</li>
-            <li id="svc-remodel"><strong>Remodel:</strong> Hardwood &amp; LVP flooring, kitchen and bath updates, custom tile, decks, patios, and fences.</li>
-            <li id="svc-renovate"><strong>Renovate:</strong> Multi-room and whole-home renovations, structural framing, subfloors, and commercial build-outs.</li>
-          </ul>
-          <a href="#contact" class="btn btn-navy service-request-link">Request Service or Estimate</a>
-        </article>
-      </div>
-    </section>
-
     <!-- D. FEATURED WORK & COMPACT ARCHITECTURAL GALLERY EXPLORER -->
     <section class="section portfolio-section" id="portfolio">
       <div class="container">
@@ -155,7 +128,7 @@
             <h2 class="section-title">Craftsmanship you can see.</h2>
           </div>
           <p class="section-intro">
-            From repairs and flooring to finished kitchens and baths. Browse our work without opening a category first.
+            From repairs and flooring to finished kitchens and baths. Browse our work.
           </p>
         </div>
 
@@ -195,7 +168,7 @@
             <div>
               <h3 id="pmTitle">PROPERTY MAINTENANCE</h3>
               <p id="pmBody">
-                ACI helps property managers, owners, and investors complete punch lists, handle make-readies for rental turnovers, and tackle repairs and updates for house flips. We also provide ongoing property maintenance and repairs.
+                ACI works with property managers, vacation rental operators, and investors across Galveston County. We complete punch lists, get rentals ready for the next tenant, tackle updates for house flips, and take care of ongoing maintenance and repairs.
               </p>
               <p class="pm-tagline" id="pmTagline">Practical solutions. Quality workmanship. One dependable contractor.</p>
             </div>
@@ -220,7 +193,7 @@
           <p class="eyebrow eyebrow-gold">START YOUR PROJECT</p>
           <h2 class="section-title">Request Service or an Estimate</h2>
           <p class="contact-lead">
-            Tell us what your property needs. Describe the work and attach a few photos to help us better understand your project.
+            Describe the job and add photos if you have them.
           </p>
 
           <div class="contact-direct-card">
@@ -229,11 +202,6 @@
             <p class="small-note">Serving Galveston Island, League City, Friendswood, Dickinson, Texas City, Santa Fe, Kemah, Seabrook, San Leon, Bacliff, and surrounding communities.</p>
           </div>
 
-          <ol class="instruction-steps">
-            <li><strong>Select Service Type:</strong> Choose Repair, Remodel, Renovate, Property Maintenance, or Other.</li>
-            <li><strong>Describe the Scope:</strong> Share location, approximate dimensions, or urgency.</li>
-            <li><strong>Attach Photos (Optional):</strong> Upload up to 5 photos (optional).</li>
-          </ol>
         </div>
 
         <form class="service-form" id="serviceRequestForm" method="post" action="/api/service-request" enctype="multipart/form-data">
@@ -334,23 +302,12 @@
       <div>
         <img src="/assets/aci-logo.svg" alt="Absolute Custom Installations" class="footer-logo" />
         <p class="footer-tagline">Repair • Remodel • Renovate</p>
-        <p class="footer-copy">Serving Galveston County and surrounding Houston–Galveston communities.</p>
-      </div>
-      <div>
-        <h3>Services</h3>
-        <ul class="footer-links">
-          <li><a href="#svc-repair">Repair Services</a></li>
-          <li><a href="#svc-remodel">Remodeling</a></li>
-          <li><a href="#svc-renovate">Renovations</a></li>
-          <li><a href="/property-managers">Property Managers</a></li>
-        </ul>
       </div>
       <div>
         <h3>Contact</h3>
         <ul class="footer-links">
           <li><a href="tel:4099190038">409-919-0038</a></li>
-          <li><a href="#contact">Request Service Online</a></li>
-          <li><a href="mailto:acibuildstx@gmail.com">Email ACI Directly</a></li>
+          <li><a href="mailto:acibuildstx@gmail.com">Email us</a></li>
           <li><a href="/admin.html">Owner Portal</a></li>
         </ul>
       </div>
@@ -360,10 +317,8 @@
     </div>
   </footer>
 
-  <nav class="mobile-actions" aria-label="Quick contact">
-    <a href="tel:4099190038">Call</a>
-    <a class="mobile-actions-text" href="sms:4099190038">Text Thomas</a>
-    <a href="#contact">Request</a>
+  <nav class="mobile-actions mobile-actions--call" aria-label="Quick contact">
+    <a href="sms:4099190038" aria-label="Text us at Absolute Custom Installations">Text Us</a>
   </nav>
 
   <!-- LIGHTBOX MODAL (WITH BEFORE/AFTER SUPPORT) -->
