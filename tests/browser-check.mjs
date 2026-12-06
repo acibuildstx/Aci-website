@@ -122,7 +122,7 @@ try {
  await kitchensCategory.press('Enter');
  assert.equal(await kitchensCategory.getAttribute('aria-pressed'), 'true');
  const estimatorLink = page.getByRole('link', {name:'Open in Estimator'});
- assert.equal(await estimatorLink.getAttribute('href'), `https://app.acibuildstx.com/?inquiryId=${requestId}`);
+ assert.equal(await estimatorLink.getAttribute('href'), `https://aci-estimator.pages.dev/?inquiryId=${requestId}`);
  assert.equal(await estimatorLink.getAttribute('target'), '_blank');
  assert.equal(await estimatorLink.getAttribute('rel'), 'noopener');
  results.push('Owner request link carries only the inquiry reference');

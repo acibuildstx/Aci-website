@@ -444,7 +444,7 @@
         const summary = document.createElement("span");
         summary.textContent = [inquiry.name, inquiry.service, inquiry.location].join(" · ");
         const link = document.createElement("a");
-        const url = new URL("https://app.acibuildstx.com/");
+        const url = new URL("https://aci-estimator.pages.dev/");
         url.searchParams.set("inquiryId", inquiry.id);
         link.href = url.href;
         link.target = "_blank";
