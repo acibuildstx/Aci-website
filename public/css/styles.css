@@ -241,7 +241,7 @@ img { max-width: 100%; display: block; }
    HERO SECTION (Approved Revision #2, #3, #5)
    ========================================================================== */
 .hero-section {
-  padding: clamp(2.5rem, 5vw, 4.25rem) 0;
+  padding: clamp(1.5rem, 2.5vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4.25rem);
   border-bottom: var(--border-thin);
 }
 
@@ -249,7 +249,7 @@ img { max-width: 100%; display: block; }
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   gap: 3rem;
-  align-items: center;
+  align-items: start;
 }
 
 .hero-title {
@@ -307,7 +307,9 @@ img { max-width: 100%; display: block; }
 }
 
 .hero-media-frame img {
+  display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   background: var(--bg-elevated);
