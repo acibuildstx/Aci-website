@@ -76,6 +76,7 @@ img { max-width: 100%; display: block; }
 }
 
 .brand-sub {
+  text-align: center;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -776,7 +777,7 @@ img { max-width: 100%; display: block; }
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.4fr 0.8fr 0.8fr;
+  grid-template-columns: 1.4fr 0.8fr;
   gap: 2rem;
   padding-bottom: 2.5rem;
   border-bottom: 1px solid rgba(200, 207, 216, 0.2);
