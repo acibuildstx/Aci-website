@@ -1032,6 +1032,12 @@ section[id] { scroll-margin-top: 145px; }
     box-shadow: var(--shadow-elevated);
   }
 
+  .mobile-actions--call {
+    left: auto;
+    right: calc(0.75rem + env(safe-area-inset-right));
+    transform: none;
+  }
+
   .mobile-actions a {
     display: grid;
     place-items: center;
