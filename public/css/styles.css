@@ -341,81 +341,10 @@ img { max-width: 100%; display: block; }
   gap: 1.5rem;
 }
 
-.service-card {
-  background: var(--bg-surface);
-  border: var(--border-thin);
-  padding: 2rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: var(--shadow-subtle);
-  scroll-margin-top: 135px;
-  transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-.service-request-link {
-  align-self: flex-start;
-  min-height: 44px;
-  text-transform: none;
-}
-
-.service-card:hover {
-  border-color: var(--accent-gold);
-  transform: translateY(-2px);
-}
-
-.service-code {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--accent-gold);
-  display: block;
-  margin-bottom: 0.5rem;
-}
-
-.service-card h3 {
-  font-family: var(--font-serif);
-  font-size: 1.9rem;
-  margin: 0 0 0.25rem;
-}
-
-.service-sub {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text-navy);
-  margin: 0 0 1rem;
-  padding-bottom: 1rem;
-  border-bottom: var(--border-thin);
-}
-
 .service-desc {
   color: var(--text-muted);
   font-size: 0.95rem;
   margin: 0 0 1.25rem;
-}
-
-.service-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1.75rem;
-}
-
-.service-list li {
-  position: relative;
-  padding-left: 1.1rem;
-  font-size: 0.88rem;
-  color: var(--text-navy);
-  margin-bottom: 0.45rem;
-}
-
-.service-list li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.58em;
-  width: 5px;
-  height: 5px;
-  background: var(--accent-gold);
 }
 
 /* ==========================================================================
@@ -1083,10 +1012,6 @@ section[id] { scroll-margin-top: 145px; }
   scroll-snap-align: start;
 }
 .pm-photo-strip img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.unified-service-card { gap: .65rem; }
-.unified-service-list { margin-top: .5rem; }
-.unified-service-list li { scroll-margin-top: 145px; }
-
 /* Split homepage and Property Managers navigation. */
 .split-header {
   background: rgba(255, 255, 255, 0.97);
