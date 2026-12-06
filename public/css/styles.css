@@ -1098,15 +1098,6 @@ section[id] { scroll-margin-top: 145px; }
   backdrop-filter: blur(8px);
 }
 .split-header .header-main { gap: clamp(.75rem, 2vw, 2rem); padding-block: 1rem; flex-wrap: nowrap; }
-.split-header .brand-logo { height: 48px; }
-.split-header .brand-name {
-  font-family: var(--font-sans);
-  font-size: clamp(1.15rem, 2.1vw, 1.48rem);
-  letter-spacing: -.015em;
-  line-height: 1.12;
-  text-transform: none;
-}
-.split-header .brand-sub { letter-spacing: .12em; margin-top: .18rem; }
 .split-header .primary-nav { gap: clamp(.75rem, 2vw, 1.65rem); flex-wrap: nowrap; }
 .split-header .primary-nav a { font-size: .92rem; white-space: nowrap; padding: .35rem 0; }
 .split-header .primary-nav a.nav-cta {
@@ -1133,6 +1124,5 @@ section[id] { scroll-margin-top: 145px; }
 @media (max-width: 720px) {
   .split-header .pillars-nav-bar { display: none; }
   .split-header .mobile-only-link { display: block; }
-  .split-header .brand-logo { height: 40px; }
   .split-header .primary-nav a.nav-cta { text-align: center; margin-top: .25rem; }
 }
