@@ -2,12 +2,12 @@ import { json, readJson, HttpError } from '../../../lib/security.js';
 import { galleryWithPhotoIds, validateGallery, parseGallery, GALLERY_DRAFT_ID, GALLERY_PUBLISHED_ID, GALLERY_REVISION } from '../../../lib/gallery.js';
 
 const currentState = `
-  SELECT id, payload, updated_at FROM gallery_state
+  SELECT id AS gallery_id, payload, updated_at FROM gallery_state
   WHERE id IN (?1, ?2) ORDER BY CASE id WHEN ?1 THEN 0 ELSE 1 END LIMIT 1
 `;
 
 function version(row) {
-  return row ? `${row.id}/${row.updated_at}` : null;
+  return row ? `${row.gallery_id}/${row.updated_at}` : null;
 }
 
 export async function onRequestGet({ env }) {
@@ -39,10 +39,10 @@ export async function onRequestPost({ request, env }) {
     LEFT JOIN current ON TRUE
     WHERE current.id IS ? AND current.updated_at IS ?
     ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at
-    RETURNING id, updated_at
+    RETURNING id AS gallery_id, updated_at
   `).bind(GALLERY_DRAFT_ID, GALLERY_PUBLISHED_ID, GALLERY_DRAFT_ID, payload, now,
-    GALLERY_DRAFT_ID, GALLERY_PUBLISHED_ID, data.mode, row?.id ?? null, row?.updated_at ?? null).all();
-  const draft = result.results.find(saved => saved.id === GALLERY_DRAFT_ID);
+    GALLERY_DRAFT_ID, GALLERY_PUBLISHED_ID, data.mode, row?.gallery_id ?? null, row?.updated_at ?? null).all();
+  const draft = result.results.find(saved => saved.gallery_id === GALLERY_DRAFT_ID);
   if (!draft) throw new HttpError(409, 'The database could not save the gallery because its version changed during the save.');
   return json({ ok: true, mode: data.mode, version: version(draft) });
 }
