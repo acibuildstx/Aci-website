@@ -23,9 +23,8 @@ export async function onRequestPost({ request, env }) {
   const data = await readJson(request);
   if (data.revision !== GALLERY_REVISION) throw new HttpError(409, 'Reload the Owner Portal to load the current gallery before saving.');
   if (!['draft', 'publish'].includes(data.mode)) throw new HttpError(400, 'Invalid save mode.');
-  const conflict = 'The gallery changed in another session. Reload the Owner Portal before saving.';
   const row = await env.ACI_DB.prepare(currentState).bind(GALLERY_DRAFT_ID, GALLERY_PUBLISHED_ID).first();
-  if (data.version !== version(row)) throw new HttpError(409, conflict);
+  if (data.version !== version(row)) throw new HttpError(409, 'The portal loaded an older gallery version. Reload the Owner Portal before saving.');
   const payload = JSON.stringify(galleryWithPhotoIds(validateGallery(data)));
   const now = new Date(Math.max(Date.now(), (Date.parse(row?.updated_at) || 0) + 1)).toISOString();
   // One conditional statement compares the loaded snapshot and writes draft and published rows atomically.
@@ -41,6 +40,6 @@ export async function onRequestPost({ request, env }) {
   `).bind(GALLERY_DRAFT_ID, GALLERY_PUBLISHED_ID, data.mode, payload, now,
     row?.id ?? null, row?.updated_at ?? null).all();
   const draft = result.results.find(saved => saved.id === GALLERY_DRAFT_ID);
-  if (!draft) throw new HttpError(409, conflict);
+  if (!draft) throw new HttpError(409, 'The database could not save the gallery because its version changed during the save.');
   return json({ ok: true, mode: data.mode, version: version(draft) });
 }
