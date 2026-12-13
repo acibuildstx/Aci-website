@@ -36,10 +36,11 @@ export async function onRequestPost({ request, env }) {
     SELECT id, ?4, ?5 FROM targets
     WHERE (SELECT id FROM current) IS ?6
       AND (SELECT updated_at FROM current) IS ?7
-      AND (SELECT payload FROM current) IS ?8
     ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at
+    RETURNING id, updated_at
   `).bind(GALLERY_DRAFT_ID, GALLERY_PUBLISHED_ID, data.mode, payload, now,
-    row?.id ?? null, row?.updated_at ?? null, row?.payload ?? null).run();
-  if (!result.meta.changes) throw new HttpError(409, conflict);
-  return json({ ok: true, mode: data.mode, version: version({ id: GALLERY_DRAFT_ID, updated_at: now }) });
+    row?.id ?? null, row?.updated_at ?? null).all();
+  const draft = result.results.find(saved => saved.id === GALLERY_DRAFT_ID);
+  if (!draft) throw new HttpError(409, conflict);
+  return json({ ok: true, mode: data.mode, version: version(draft) });
 }
