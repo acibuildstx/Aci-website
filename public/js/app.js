@@ -1,13 +1,15 @@
 (function () {
   const cfg = window.ACI_CONFIG;
   const esc = window.ACI_UI.escape;
-  const filters = [
-    ["all", "All"], ["flooring", "Flooring"], ["tile", "Tile Work"],
-    ["painting", "Painting"], ["carpentry", "Carpentry"], ["fences", "Fences"],
-    ["decks", "Decks"], ["kitchens", "Kitchen Remodels"], ["bathrooms", "Bathroom Remodels"],
-    ["cabinetry", "Cabinets"], ["patios", "Patios"], ["windows-doors", "Windows & Doors"],
-    ["renovations", "Renovations"]
+  const trades = [
+    ["Property Maintenance & Repairs", ["property-maintenance", "carpentry", "painting", "windows-doors", "custom-installations", "renovations"]],
+    ["Flooring & Tile", ["flooring", "tile"]],
+    ["Punch Lists / Make-Readies", ["punch-lists", "make-readies", "punch-lists-make-readies"]],
+    ["Outdoor Repairs & Improvements", ["fences", "decks", "patios", "exterior-siding"]],
+    ["Kitchen Renovations", ["kitchens", "cabinetry"]],
+    ["Bathroom Renovations", ["bathrooms"]]
   ];
+  let album, position, title;
   let lastFocus;
   function closeLightbox() { document.getElementById("lightbox").hidden = true; lastFocus?.focus(); }
 
@@ -49,8 +51,8 @@
       document.getElementById("maintenanceProjects").hidden = false;
     }
 
-    const tabs = document.getElementById("galleryTabs");
-    if (!tabs) return;
+    const grid = document.getElementById("tradeGrid");
+    if (!grid) return;
     const weekly = photosFor(cfg.weeklyProjectSlug);
     const featured = document.getElementById("weeklyPhoto");
     if (weekly.length) {
@@ -62,22 +64,27 @@
       }
     }
 
-    for (const [slug, label] of filters) {
+    for (const [label, slugs] of trades) {
+      const photos = slugs.flatMap(photosFor);
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "gallery-tab";
       button.textContent = label;
-      button.onclick = () => {
-        for (const tab of tabs.children) tab.setAttribute("aria-pressed", String(tab === button));
-        const photos = slug === "all"
-          ? filters.slice(1).flatMap(([category]) => photosFor(category))
-          : photosFor(slug);
-        renderCarousel("workCarousel", photos, label);
-        document.getElementById("galleryEmpty").hidden = photos.length > 0;
-      };
-      tabs.append(button);
+      if (photos.length) {
+        const cover = Math.max(0, photos.findIndex(photo => photo.is_cover));
+        const image = document.createElement("img");
+        image.src = resolveMediaUrl(photos[cover].url);
+        image.alt = "";
+        image.loading = "lazy";
+        button.prepend(image);
+        button.onclick = () => openLightbox(photos, cover, label, button);
+      } else {
+        const empty = document.createElement("span");
+        empty.textContent = "Photos coming soon";
+        button.prepend(empty);
+        button.disabled = true;
+      }
+      grid.append(button);
     }
-    tabs.firstElementChild.click();
   }
 
   function renderCarousel(id, photos, label, photoOnly = false) {
@@ -102,7 +109,7 @@
       image.alt = photoOnly ? `Previous project ${index + 1}` : photo.caption || `${label} project ${index + 1}`;
       image.loading = "lazy";
       card.append(image);
-      card.onclick = () => openLightbox(photoOnly ? { url: photo.url } : photo, photoOnly ? "" : label);
+      card.onclick = () => openLightbox(photos, index, photoOnly ? "" : label, card);
       return card;
     });
     track.append(...cards);
@@ -138,8 +145,22 @@
     syncControls();
   }
 
-  function openLightbox(photo, categoryName) {
-    const lb = document.getElementById("lightbox");
+  function openLightbox(photos, index, label, trigger) {
+    album = photos;
+    position = index;
+    title = label;
+    lastFocus = trigger;
+    document.getElementById("lightbox").hidden = false;
+    document.getElementById("photoNav").hidden = photos.length < 2;
+    showPhoto(0);
+    document.getElementById("lightboxClose").focus();
+  }
+
+  function showPhoto(delta) {
+    position = (position + delta + album.length) % album.length;
+    const photo = album[position];
+    const categoryName = title;
+
     const media = document.getElementById("lightboxMedia");
     const cap = document.getElementById("lightboxCaption");
 
@@ -160,19 +181,41 @@
       media.innerHTML = `<img src="${resolveMediaUrl(photo.url)}" alt="${esc(photo.caption || categoryName)}" />`;
     }
 
-    cap.textContent = categoryName;
-    cap.hidden = !categoryName;
-    lb.hidden = false;
-    lastFocus = document.activeElement;
-    document.getElementById("lightboxClose").focus();
+    cap.textContent = [categoryName, (position + 1) + " / " + album.length].filter(Boolean).join(" · ");
   }
 
   function setupLightbox() {
+    const box = document.getElementById("lightbox");
+    const nav = document.createElement("div");
+    nav.id = "photoNav";
+    nav.innerHTML = '<button type="button">Previous</button><button type="button">Next</button>';
+    box.querySelector(".lightbox-dialog").append(nav);
+    nav.firstElementChild.onclick = () => showPhoto(-1);
+    nav.lastElementChild.onclick = () => showPhoto(1);
+    box.querySelector(".lightbox-caption").setAttribute("aria-live", "polite");
+    let start;
+    const media = document.getElementById("lightboxMedia");
+    media.ontouchstart = e => { start = e.touches.length === 1 ? e.touches[0] : null; };
+    media.ontouchend = e => {
+      if (!start) return;
+      const end = e.changedTouches[0];
+      const dx = end.clientX - start.clientX;
+      if (Math.abs(dx) > Math.max(45, Math.abs(end.clientY - start.clientY))) showPhoto(dx < 0 ? 1 : -1);
+      start = null;
+    };
     document.getElementById("lightboxClose").onclick = closeLightbox;
     document.getElementById("lightboxCloseBg").onclick = closeLightbox;
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !document.getElementById("lightbox").hidden) closeLightbox();
-      if (e.key === "Tab" && !document.getElementById("lightbox").hidden) { e.preventDefault(); document.getElementById("lightboxClose").focus(); }
+      if (box.hidden) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") showPhoto(-1);
+      if (e.key === "ArrowRight") showPhoto(1);
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const buttons = [...box.querySelectorAll("button")].filter(b => b.offsetWidth);
+        const index = buttons.indexOf(document.activeElement);
+        buttons[(index + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus();
+      }
     });
   }
 

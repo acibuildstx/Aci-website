@@ -17,7 +17,7 @@
 (function () {
   const bar = document.querySelector(".mobile-actions");
   if (!bar) return;
-  const controls = document.querySelectorAll(".site-footer a, .service-form button[type='submit']");
+  const controls = document.querySelectorAll(".site-footer a, .service-form button[type='submit'], #tradeGrid, .hero-actions, .share-actions, .carousel-controls");
   let frame;
 
   function update() {

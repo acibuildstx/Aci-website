@@ -61,6 +61,9 @@
       heroImage = data.heroImage ?? null;
       version = data.version;
       if (version !== null && typeof version !== "string") throw new Error("Reload the Owner Portal to use the current gallery editor.");
+      if (!state.some(c => ["punch-lists", "make-readies", "punch-lists-make-readies"].includes(c.slug))) {
+        state.push({ slug: "punch-lists", name: "Punch Lists / Make-Readies", visible: true, sort_order: state.length + 1, photos: [] });
+      }
       if (!weeklyCategory()) {
         state.push({ slug: weeklySlug, name: "Project of the Week", visible: true, sort_order: 0, photos: [] });
       }
@@ -502,7 +505,24 @@
         link.rel = "noopener";
         link.className = "btn btn-outline-gold btn-sm";
         link.textContent = "Open in Estimator";
-        row.append(summary, link);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn btn-outline-gold btn-sm";
+        remove.textContent = "Delete";
+        remove.onclick = async () => {
+          if (!confirm("Delete this service request and any attached files?")) return;
+          remove.disabled = true;
+          try {
+            const result = await fetch(`/api/inquiries/${encodeURIComponent(inquiry.id)}`, { method: "DELETE" });
+            if (!result.ok || !(await result.json()).deleted) throw new Error();
+            row.remove();
+            status.textContent = list.children.length || cursor ? "Service request deleted." : "No service requests yet.";
+          } catch {
+            status.textContent = "Unable to delete service request. Refresh and try again.";
+            remove.disabled = false;
+          }
+        };
+        row.append(summary, link, remove);
         list.append(row);
       }
       cursor = next;
