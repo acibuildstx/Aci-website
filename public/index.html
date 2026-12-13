@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
-  <link rel="stylesheet" href="/css/styles.css?v=portfolio-grid-v1" />
+  <link rel="stylesheet" href="/css/styles.css?v=project-carousels" />
 </head>
 <body>
   <!-- A. PROMINENT ARCHITECTURAL HEADER & CLICKABLE PILLARS ROW -->
@@ -97,8 +97,8 @@
             Absolute Custom Installations handles repairs, installations, and renovations for homes and businesses across Galveston County, Texas.
           </p>
           <div class="hero-actions">
-            <a href="#contact" class="btn btn-navy">REQUEST SERVICE</a>
-            <a href="tel:4099190038" class="btn btn-outline-gold">CALL NOW: 409-919-0038</a>
+            <a href="#estimate-form" class="btn btn-navy">Request a Free Estimate</a>
+            <a href="tel:4099190038" class="btn btn-outline-gold">Call 409-919-0038</a>
           </div>
           <div class="hero-trust-strip">
             <div class="trust-item"><strong>25 Years of Experience</strong></div>
@@ -132,20 +132,9 @@
           </p>
         </div>
 
-        <div class="mobile-category-bar">
-          <label for="mobileCategorySelect" class="sr-only">Select Project Category</label>
-          <select id="mobileCategorySelect" class="form-control"></select>
-        </div>
-
-        <div class="gallery-tabs" id="galleryTabs" role="tablist" aria-label="Project Categories"></div>
-
-        <div class="gallery-stage" id="galleryStage">
-          <div class="gallery-stage-meta">
-            <h3 id="activeCategoryTitle">Property Maintenance</h3>
-            <span id="activeCategoryCount" class="meta-badge">Featured Photos</span>
-          </div>
-          <div class="gallery-grid" id="galleryGrid"></div>
-        </div>
+        <div class="gallery-tabs project-filters" id="galleryTabs" role="group" aria-label="Project categories"></div>
+        <div class="project-carousel" id="workCarousel" role="group" aria-label="Our Work photos" hidden></div>
+        <p id="galleryEmpty" hidden>No photos in this category yet.</p>
       </div>
     </section>
 
@@ -168,7 +157,7 @@
             <div>
               <h3 id="pmTitle">PROPERTY MAINTENANCE</h3>
               <p id="pmBody">
-                ACI works with property managers, vacation rental operators, and investors across Galveston County. We complete punch lists, get rentals ready for the next tenant, tackle updates for house flips, and take care of ongoing maintenance and repairs.
+                ACI works with property managers and investors across Galveston County. We complete punch lists, get rentals ready for the next tenant, tackle updates for house flips, and take care of ongoing maintenance and repairs.
               </p>
               <p class="pm-tagline" id="pmTagline">Practical solutions. Quality workmanship. One dependable contractor.</p>
             </div>
@@ -176,22 +165,29 @@
               <a href="/property-managers" class="text-action-link">
                 VIEW PROPERTY MANAGER SERVICES <span aria-hidden="true">→</span>
               </a>
-              <a href="#contact" class="text-action-link" data-preset-service="Property Maintenance">
-                REQUEST PROPERTY MAINTENANCE <span aria-hidden="true">→</span>
-              </a>
             </div>
-            <div class="pm-photo-strip" aria-label="Property maintenance photos" hidden></div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="weekly-project" aria-labelledby="weekly-title" hidden>
+      <div class="container">
+        <h2 class="eyebrow" id="weekly-title">Project of the Week</h2>
+        <img class="weekly-feature" id="weeklyPhoto" alt="Project of the Week" loading="lazy" />
+        <div id="weeklyArchive" hidden>
+          <h3 class="section-title">Previous Projects</h3>
+          <div class="project-carousel" id="previousCarousel" role="group" aria-label="Previous Projects photos" hidden></div>
         </div>
       </div>
     </section>
 
     <!-- F. CUSTOMER SERVICE REQUEST FORM & CONTACT -->
     <section class="section contact-section" id="contact">
-      <div class="container contact-grid">
+      <div class="container contact-grid" id="estimate-form">
         <div class="contact-info-panel">
           <p class="eyebrow eyebrow-gold">START YOUR PROJECT</p>
-          <h2 class="section-title">Request Service or an Estimate</h2>
+          <h2 class="section-title">Request a Free Estimate</h2>
           <p class="contact-lead">
             Describe the job and add photos if you have them.
           </p>
@@ -268,7 +264,7 @@
           <div id="formFeedback" class="form-feedback" role="alert" hidden></div>
 
           <button type="submit" class="btn btn-navy btn-block" id="submitBtn">
-            SUBMIT SERVICE REQUEST
+            Send Estimate Request
           </button>
         </form>
       </div>
@@ -317,9 +313,6 @@
     </div>
   </footer>
 
-  <nav class="mobile-actions mobile-actions--call" aria-label="Quick contact">
-    <a href="sms:4099190038" aria-label="Text us at Absolute Custom Installations">Text Us</a>
-  </nav>
 
   <!-- LIGHTBOX MODAL (WITH BEFORE/AFTER SUPPORT) -->
   <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Project photo viewer">
@@ -332,10 +325,13 @@
   </div>
 
   <script src="/js/ui-utils.js"></script>
-  <script src="/js/site-config.js?v=mobile-v2"></script>
-  <script src="/js/site-navigation.js?v=unified-services-v1"></script>
-  <script src="/js/app.js?v=portfolio-grid-v1"></script>
+  <script src="/js/site-config.js?v=project-carousels"></script>
+  <script src="/js/site-navigation.js?v=text-us"></script>
+  <script src="/js/app.js?v=project-carousels"></script>
   <script src="/js/share.js" defer></script>
   <script src="/js/service-form.js" defer></script>
+  <nav class="mobile-actions" aria-label="Quick contact">
+    <a href="sms:4099190038">Text Us</a>
+  </nav>
 </body>
 </html>

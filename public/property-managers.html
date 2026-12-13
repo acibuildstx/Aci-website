@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
-  <link rel="stylesheet" href="/css/styles.css?v=split-header-v2" />
+  <link rel="stylesheet" href="/css/styles.css?v=project-carousels" />
 </head>
 <body>
   <header class="site-header split-header" id="top">
@@ -28,7 +28,6 @@
       </button>
       <nav class="primary-nav" id="primaryNav" aria-label="Primary Navigation">
         <a href="/#portfolio">Our Work</a>
-        <a href="#work-request" class="nav-cta">Request Estimate</a>
         <a href="/property-managers" class="mobile-only-link" aria-current="page">Property Managers</a>
         <a href="/#about" class="mobile-only-link">About ACI</a>
         <a href="/reviews" class="mobile-only-link">Reviews</a>
@@ -51,20 +50,34 @@
   <main id="main">
     <section class="section" id="property-management">
       <div class="container">
-        <h1 class="section-title">Property Maintenance &amp; Make-Readies</h1>
-        <p class="reviews-intro">ACI works with property managers, vacation rental operators, and investors across Galveston County. We complete punch lists, get rentals ready for the next tenant, tackle updates for house flips, and take care of ongoing maintenance and repairs.</p>
-        <p class="reviews-intro">We can use lockbox access for turnovers and send completion photos so you can see what was done without making a trip.</p>
+        <h1 class="section-title">Property Maintenance, Make-Readies &amp; Punch Lists in Galveston County</h1>
+        <p class="reviews-intro">One reliable local contractor for tenant turnovers, lockbox work orders, and photo-verified repairs.</p>
         <div class="share-actions">
-          <a class="btn btn-navy" href="#work-request">Send a Work Request</a>
+          <a class="btn btn-navy" href="#work-request">Go to Work Request</a>
           <a class="btn btn-outline-gold" href="tel:4099190038">Call 409-919-0038</a>
         </div>
-        <ul class="review-platforms" aria-label="Property services">
-          <li><h2>Punch Lists</h2><p>Send inspection or walkthrough items for repair before move-in or closing.</p></li>
-          <li><h2>Make-Readies</h2><p>Get rentals ready for the next tenant with drywall, paint, flooring, trim, and hardware repairs.</p></li>
-          <li><h2>House Flips</h2><p>Coordinate repairs and updates before listing, from flooring and doors to cabinetry and finish work.</p></li>
-          <li><h2>Maintenance &amp; Repairs</h2><p>Send individual repair requests or group several jobs for one visit.</p></li>
+        <h2 class="section-title pm-heading">How We Work With Property Managers</h2>
+        <ul class="review-platforms pm-cards">
+          <li><h3>Lockbox &amp; Gate Access</h3><p>Direct keypad or lockbox entry for vacant units and vacation rentals.</p></li>
+          <li><h3>Photo-Verified Completion</h3><p>Before-and-after photos on every work order so you can verify the repairs without driving out.</p></li>
+          <li><h3>Tenant Turnovers &amp; Make-Readies</h3><p>Drywall, paint, flooring, trim, doors, and hardware knocked out between leases.</p></li>
+          <li><h3>Inspection Punch Lists &amp; Multi-Item Visits</h3><p>Group several repairs into one trip or clear pre-closing inspection items fast.</p></li>
         </ul>
-        <div class="pm-photo-strip" aria-label="Property maintenance photos" hidden></div>
+        <h2 class="section-title pm-heading">What We Handle</h2>
+        <ul class="pm-checklist">
+          <li>Drywall &amp; Paint Touch-Ups</li>
+          <li>Tile &amp; Flooring Repairs</li>
+          <li>Door Locks / Trim / Carpentry</li>
+          <li>Cabinets &amp; Hardware</li>
+          <li>Fence &amp; Deck Repairs</li>
+          <li>Exterior &amp; Weather Damage Repairs</li>
+          <li>Rental Turnover Punch Lists</li>
+          <li>Pre-Listing Flip Updates</li>
+        </ul>
+        <div id="maintenanceProjects" hidden>
+          <h2 class="section-title pm-heading">Property Maintenance Photos</h2>
+          <div class="project-carousel" id="maintenanceCarousel" role="group" aria-label="Property Maintenance photos" hidden></div>
+        </div>
       </div>
     </section>
     <section class="section contact-section" id="work-request">
@@ -146,7 +159,7 @@
           <div id="formFeedback" class="form-feedback" role="alert" hidden></div>
 
           <button type="submit" class="btn btn-navy btn-block" id="submitBtn">
-            SEND WORK REQUEST
+            Send a Work Request
           </button>
         </form>
       </div>
@@ -181,11 +194,6 @@
     </div>
   </footer>
 
-  <nav class="mobile-actions" aria-label="Quick contact">
-    <a href="tel:4099190038">Call</a>
-    <a class="mobile-actions-text" href="sms:4099190038">Text Thomas</a>
-    <a href="#request">Request</a>
-  </nav>
 
   <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Project photo viewer">
     <div class="lightbox-backdrop" id="lightboxCloseBg"></div>
@@ -195,10 +203,13 @@
       <div class="lightbox-caption" id="lightboxCaption"></div>
     </div>
   </div>
-  <script src="/js/site-navigation.js?v=mobile-v2" defer></script>
+  <script src="/js/site-navigation.js?v=text-us" defer></script>
   <script src="/js/ui-utils.js" defer></script>
-  <script src="/js/site-config.js?v=mobile-v2" defer></script>
-  <script src="/js/app.js?v=mobile-v2" defer></script>
+  <script src="/js/site-config.js?v=project-carousels" defer></script>
+  <script src="/js/app.js?v=project-carousels" defer></script>
   <script src="/js/service-form.js?v=access-notes" defer></script>
+  <nav class="mobile-actions" aria-label="Quick contact">
+    <a href="sms:4099190038">Text Us</a>
+  </nav>
 </body>
 </html>

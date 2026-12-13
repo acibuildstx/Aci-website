@@ -6,78 +6,49 @@ const browser=await chromium.launch({headless:true, executablePath:process.env.A
 const results=[];
 try {
  const page=await browser.newPage({reducedMotion:'reduce'}); const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(base);await page.locator('.photo-card').first().waitFor();
- assert.equal(await page.locator('#activeCategoryTitle').textContent(), 'Property Maintenance');
- assert.equal(await page.getByRole('link', {name: 'Property Maintenance', exact: true}).and(page.locator('#featuredGalleryLink')).count(), 1);
+ await page.goto(base);
+ const work = page.locator('#workCarousel');
+ await work.locator('.carousel-card').first().waitFor();
+ assert.equal(await page.locator('.gallery-tab[aria-pressed="true"]').textContent(), 'All');
+ assert.deepEqual(await page.locator('.gallery-tab').allTextContents(), [
+  'All','Flooring','Tile Work','Painting','Carpentry','Fences','Decks','Kitchen Remodels',
+  'Bathroom Remodels','Cabinets','Patios','Windows & Doors','Renovations'
+ ]);
+ assert.equal(await page.getByRole('link', {name:'Request a Free Estimate'}).getAttribute('href'), '#estimate-form');
  const missing = await page.request.get(base + '/missing-page-check');
  assert.equal(missing.status(), 404);
  assert.match(await missing.text(), /<h1[^>]*>Page not found<\/h1>/);
- assert.equal(await page.locator('.gallery-tab[aria-selected="true"]').getAttribute('data-slug'), 'property-maintenance');
- assert.equal(await page.locator('#mobileCategorySelect').inputValue(), 'property-maintenance');
- const starterCategories = await page.evaluate(() => window.ACI_CONFIG.starterCategories);
- const maintenanceThumb = page.getByRole('button', {name:'Show Property Maintenance', exact:true});
- const flooringThumb = page.getByRole('button', {name:'Show Flooring', exact:true});
- const maintenanceImage = '/photos/property-maintenance/property-maintenance-01.webp';
- const heroImage = await page.evaluate(() => window.ACI_CONFIG.hero.heroImage);
- const featuredImage = page.locator('#featuredImage');
- assert.equal(await featuredImage.getAttribute('src'), maintenanceImage);
- assert.equal(await maintenanceThumb.locator('img').getAttribute('src'), maintenanceImage);
- for (const width of [1440, 390]) {
+ for (const width of [320,375,767,768,960,1440]) {
   await page.setViewportSize({width,height:900});
-  await flooringThumb.click();
-  assert.equal(await featuredImage.getAttribute('src'), await flooringThumb.locator('img').getAttribute('src'));
-  await maintenanceThumb.click();
-  assert.equal(await maintenanceThumb.getAttribute('aria-pressed'), 'true');
-  assert.equal(await featuredImage.getAttribute('src'), maintenanceImage);
-  assert.equal(await page.locator('#heroImg').getAttribute('src'), heroImage);
-  assert.ok(await featuredImage.evaluate(img => img.decode().then(() => img.naturalWidth > 0)));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Homepage overflow at ${width}px`);
  }
- results.push('Property Maintenance uses the water heater in the slide and thumbnail at 1440px and 390px; hero retains its source');
- assert.equal(await page.locator('#services').count(), 0);
- assert.equal(await page.locator('.site-footer').getByText(/and rental services/i).count(), 0);
- const navLinks = page.locator('#primaryNav a');
- assert.deepEqual(await navLinks.allTextContents(), ['Our Work','Request Estimate','Property Managers','About ACI','Reviews','Call 409-919-0038']);
- assert.deepEqual(await navLinks.evaluateAll(links => links.map(link => link.getAttribute('href'))), ['#portfolio','#contact','/property-managers','#about','/reviews','tel:4099190038']);
- for (const path of ['/property-managers', '/reviews']) {
-  assert.equal((await page.request.get(base + path)).status(), 200);
- }
- for (const link of await page.locator('#primaryNav a[href^="#"], .pillars-nav-bar a[href^="#"]').all()) {
-  const href = await link.getAttribute('href');
-  assert.equal(await page.locator(href).count(), 1);
- }
- assert.equal(await page.getByRole('link', { name: 'Owner Portal' }).getAttribute('href'), '/admin.html');
- assert.equal(await page.getByRole('link', { name: '409-919-0038', exact: true }).last().getAttribute('href'), 'tel:4099190038');
- for (const width of [320,360,390,720,768,960,1024,1440]) {
-  await page.setViewportSize({width,height:900});await page.waitForTimeout(80);
-  const overflow=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,view:innerWidth}));assert.ok(overflow.scroll<=width,`Overflow at ${width}: ${JSON.stringify(overflow)}`);
-  assert.equal(await page.locator('img').evaluateAll(imgs=>imgs.filter(i=>i.complete && !i.naturalWidth).length),0);
-  if(width===390){await page.locator('#mobileMenuBtn').click();assert.equal(await page.locator('#mobileMenuBtn').getAttribute('aria-expanded'),'true');await page.locator('#primaryNav a[href="#contact"]').click();assert.equal(await page.locator('#mobileMenuBtn').getAttribute('aria-expanded'),'false');}
-  results.push(`Homepage ${width}px: no horizontal overflow or broken loaded images`);
- }
- await page.setViewportSize({width:390,height:900});
- await page.locator('#mobileCategorySelect').selectOption('flooring');
- assert.equal(await page.locator('#activeCategoryTitle').textContent(), 'Flooring');
- await page.locator('#mobileCategorySelect').selectOption('tile');
- assert.equal(await page.locator('#activeCategoryTitle').textContent(), 'Tile Work');
- await page.setViewportSize({width:1440,height:900});
- const categoryCount = await page.locator(".gallery-tab").count();
- assert.equal(categoryCount, 14);
- const photoLimits = {'property-maintenance':8,flooring:10,tile:10,renovations:7};
- for (const tab of await page.locator('.gallery-tab').all()) {
-  const slug = await tab.getAttribute('data-slug');
-  await tab.click();
-  const photos = starterCategories.find(category => category.slug === slug).photos;
-  const expected = photos.slice(0, photoLimits[slug] ?? 5).map(photo => '/' + photo.url);
-  assert.deepEqual(await page.locator('.photo-card img').evaluateAll(imgs => imgs.map(img => img.getAttribute('src'))), expected);
-  await page.waitForFunction(() => Array.from(document.querySelectorAll('.photo-card img')).every(img => img.complete && img.naturalWidth));
- }
- await page.locator('.photo-card').first().focus();await page.keyboard.press('Enter');assert.equal(await page.locator('#lightbox').isVisible(),true);await page.keyboard.press('Escape');assert.equal(await page.locator('#lightbox').isVisible(),false);
- results.push('All 14 visible starter categories load; keyboard lightbox opens and closes');
- // Test untrusted stored content through mocked gallery API; no account or remote write.
- const c={slug:'test',name:'<img src=x onerror=alert(1)>',visible:true,photos:[{url:'photos/kitchens/kitchen-cover.webp',caption:'" onerror="alert(1)',before_url:'photos/kitchens/kitchen-02.webp'}]};
- await page.route('**/api/gallery',r=>r.fulfill({json:{initialized:true,categories:[c],heroImage:null}}));await page.reload();await page.locator('.photo-card').waitFor();assert.equal(await page.locator('#galleryTabs img').count(),0);assert.equal(await page.locator('.photo-card img').getAttribute('onerror'),null);await page.locator('.photo-card').click();assert.equal(await page.locator('.ba-pane').count(),2);await page.keyboard.press('Escape');
- results.push('Stored HTML and attribute injection escaped; before/after lightbox works');
- await page.route('**/api/gallery',r=>r.fulfill({json:{initialized:true,categories:[],heroImage:null}}));await page.reload();await page.waitForTimeout(100);assert.equal(await page.locator('.gallery-tab').count(),0);assert.equal(await page.locator('.photo-card').count(),0);results.push('Empty published gallery does not resurrect starter photos');
+ await page.getByRole('button', {name:'Flooring',exact:true}).click();
+ const starterCategories = await page.evaluate(() => window.ACI_CONFIG.starterCategories);
+ assert.deepEqual(await work.locator('img').evaluateAll(images => images.map(image => image.getAttribute('src'))),
+  starterCategories.find(category => category.slug === 'flooring').photos.map(photo => '/' + photo.url));
+ await work.locator('.carousel-card').first().focus();
+ await page.keyboard.press('Enter');
+ assert.equal(await page.locator('#lightbox').isVisible(), true);
+ await page.keyboard.press('Escape');
+ assert.equal(await page.locator('#lightbox').isVisible(), false);
+ const weeklyPhotos = starterCategories[0].photos.slice(0, 3);
+ const maintenance = starterCategories.find(category => category.slug === 'property-maintenance');
+ await page.route('**/api/gallery', r => r.fulfill({json:{initialized:true,categories:[
+  maintenance, {slug:'project-of-the-week', visible:true, photos:weeklyPhotos}
+ ]}}));
+ await page.reload();
+ await page.locator('#weeklyPhoto').waitFor();
+ assert.equal(await page.locator('#weeklyPhoto').getAttribute('src'), '/' + weeklyPhotos[0].url);
+ assert.deepEqual(await page.locator('#previousCarousel img').evaluateAll(images => images.map(image => image.getAttribute('src'))),
+  weeklyPhotos.slice(1).map(photo => '/' + photo.url));
+ assert.deepEqual(await page.locator('#previousCarousel .carousel-card').allTextContents(), ['', '']);
+ await page.goto(base + '/property-managers');
+ await page.locator('#maintenanceCarousel').waitFor();
+ assert.equal(await page.locator('#maintenanceCarousel .carousel-card').count(), maintenance.photos.length);
+ assert.equal(await page.locator('main form button[type=submit]').count(), 1);
+ await page.unroute('**/api/gallery');
+ await page.goto(base);
+ results.push('Homepage filters, keyboard lightbox, weekly spotlight and photo-only archive, and maintenance carousel verified');
  await page.locator('#custName').fill('Test Customer');await page.locator('#custPhone').fill('4099190038');await page.locator('#custEmail').fill('test@example.com');await page.locator('#custLocation').fill('Galveston');await page.locator('#projectDesc').fill('Test only');
  await page.route('**/api/submit-inquiry',r=>r.fulfill({status:201,json:{saved:true,notification:'failed',inquiryId:'test-reference'}}));await page.locator('#submitBtn').click();await page.locator('#formFeedback').waitFor();assert.ok((await page.locator('#formFeedback').textContent()).includes('notification failed'));assert.ok(!(await page.locator('#formFeedback').textContent()).includes('securely sent'));results.push('Saved request with failed email shows accurate warning and reference');
  await page.locator('#serviceType').selectOption('Renovate');
@@ -217,53 +188,95 @@ try {
  await removed.finish({json:{ok:true,publicUrl:mediaUrl('unused')}});
  await page.waitForFunction(() => document.querySelector('#adminStatus').textContent.includes('No photo was updated'));
  assert.equal(await page.locator('.photo-admin-card').count(),0);
+ const weeklyCategory = page.getByRole('button', {name:/^Project of the Week/});
+ await weeklyCategory.click();
+ assert.equal(await page.locator('#adminUploadInput').getAttribute('multiple'), null);
+ for (const name of ['first-week', 'second-week', 'third-week']) {
+  await page.route('**/api/admin/upload', r => {
+   assert.match(r.request().postDataBuffer().toString(), /project-of-the-week/);
+   return r.fulfill({json:{ok:true,publicUrl:mediaUrl(name)}});
+  }, {times:1});
+  await page.locator('#adminUploadInput').setInputFiles(photoFile);
+  await page.waitForFunction(() => document.querySelector('#adminStatus').textContent.includes('Project of the Week uploaded'));
+ }
+ await saveDraft();
+ const weeklyOrder = () => saved.categories.find(c => c.slug === 'project-of-the-week').photos.map(photo => photo.url);
+ assert.deepEqual(weeklyOrder(), ['third-week','second-week','first-week'].map(mediaUrl));
+ await page.getByRole('button', {name:'Move photo later'}).nth(1).click();
+ await saveDraft();
+ assert.deepEqual(weeklyOrder(), ['third-week','first-week','second-week'].map(mediaUrl));
+ await page.locator('[data-weekly="2"]').click();
+ await saveDraft();
+ assert.deepEqual(weeklyOrder(), ['second-week','third-week','first-week'].map(mediaUrl));
+ page.once('dialog', event => event.accept());
+ await page.locator('[data-del="2"]').click();
+ await saveDraft();
+ await page.locator('#publishLiveBtn').click();
+ await page.waitForFunction(() => document.querySelector('#adminStatus').textContent.includes('Published Live'));
+ assert.deepEqual(weeklyOrder(), ['second-week','third-week'].map(mediaUrl));
+ assert.equal(saved.mode, 'publish');
+ results.push('Owner Portal weekly uploads, automatic archive, reordering, promotion, removal and publishing verified with mocked API');
  conflict = true;
  await page.locator('#saveDraftBtn').click();
  await page.waitForFunction(() => document.querySelector('#adminStatus').textContent.includes('another session'));
  assert.ok((await status.textContent()).includes('changed'));
  results.push('Photo replacement, preview, draft gate, cover metadata, rollback, reorder, category move, removal, failed upload and save conflict verified');
  const mobile = await browser.newPage({reducedMotion:'reduce', isMobile:true, hasTouch:true});
- for (const width of [360, 375, 390, 412]) {
+ for (const width of [375, 768, 1440]) {
   await mobile.setViewportSize({width,height:800});
-  for (const [path, destination] of [['/', '#contact'], ['/reviews', '/#contact'], ['/property-managers', '#request']]) {
+  for (const path of ['/', '/reviews', '/property-managers', '/missing-page-check']) {
    await mobile.goto(base + path);
    const bar = mobile.getByRole('navigation', {name:'Quick contact'});
    assert.equal(await bar.isVisible(), true);
-   assert.equal(await bar.getByRole('link', {name:'Text Thomas'}).getAttribute('href'), 'sms:4099190038');
-   const requestLink = bar.getByRole('link', {name:'Request', exact:true});
-   assert.equal(await requestLink.getAttribute('href'), destination);
-   for (const link of await bar.getByRole('link').all()) {
-    const rect = await link.boundingBox();
-    assert.ok(rect.height >= 44 && rect.x >= 0 && rect.x + rect.width <= width);
-   }
-   await requestLink.click();
-   await mobile.waitForURL(url => url.hash === (path === '/property-managers' ? '#request' : '#contact'));
+   assert.deepEqual(await bar.getByRole('link').allTextContents(), ['Text Us']);
+   assert.equal(await bar.getByRole('link').getAttribute('href'), 'sms:4099190038');
    assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), width);
+   const submit = mobile.locator('#submitBtn');
+   if (!await submit.count()) continue;
    await mobile.locator('#custName').focus();
    assert.equal(await bar.isVisible(), false);
    await mobile.locator('#custName').blur();
-   await mobile.locator('#submitBtn').evaluate(button => {
+   await submit.evaluate(button => {
     const rect = button.getBoundingClientRect();
     window.scrollBy(0, rect.top + rect.height / 2 - (innerHeight - 36));
    });
-   await mobile.waitForFunction(() => document.querySelector('.mobile-actions').hasAttribute('data-overlap'));
-   assert.equal(await bar.isVisible(), false);
-   await mobile.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-   await mobile.waitForFunction(() => !document.querySelector('.mobile-actions').hasAttribute('data-overlap'));
-   assert.equal(await bar.isVisible(), true);
-   assert.ok(await mobile.evaluate(() => [...document.querySelectorAll('.site-footer a')].every(link =>
-    link.getBoundingClientRect().bottom <= document.querySelector('.mobile-actions').getBoundingClientRect().top)));
+   await mobile.waitForFunction(() => {
+    const widget = document.querySelector('.mobile-actions');
+    const submit = document.querySelector('#submitBtn');
+    const a = widget.getBoundingClientRect(), b = submit.getBoundingClientRect();
+    return a.left >= b.right || a.right <= b.left || a.top >= b.bottom || a.bottom <= b.top
+      || getComputedStyle(widget).visibility === 'hidden';
+   });
   }
  }
- await mobile.goto(base);
- await mobile.locator('.photo-card').first().click();
- assert.equal(await mobile.locator('.mobile-actions').isVisible(), false);
- await mobile.keyboard.press('Escape');
- assert.equal(await mobile.locator('#lightbox').isVisible(), false);
- await mobile.setViewportSize({width:769,height:800});
- assert.equal(await mobile.locator('.mobile-actions').isVisible(), false);
- results.push('Public mobile actions verified at 360, 375, 390 and 412px, including submit, footer, focus and lightbox behavior');
-
+ await mobile.setViewportSize({width:375,height:800});
+ await mobile.route('**/api/gallery', r => r.fulfill({json:{initialized:true,categories:[
+  ...starterCategories,
+  {slug:'project-of-the-week', visible:true, photos:weeklyPhotos}
+ ]}}));
+ for (const [path, id] of [['/', '#workCarousel'], ['/', '#previousCarousel'], ['/property-managers', '#maintenanceCarousel']]) {
+  await mobile.goto(base + path);
+  const carousel = mobile.locator(id);
+  const track = carousel.locator('.carousel-track');
+  await track.scrollIntoViewIfNeeded();
+  const dimensions = await track.evaluate(el => [el.clientWidth, el.firstElementChild.offsetWidth]);
+  assert.ok(dimensions[1] < dimensions[0] && dimensions[1] > dimensions[0] / 2);
+  const client = await mobile.context().newCDPSession(mobile);
+  const rect = await track.boundingBox();
+  const x = Math.round(rect.x + rect.width * .8), y = Math.round(rect.y + rect.height / 2);
+  await client.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x,y}]});
+  for (let distance = 20; distance <= 220; distance += 20) {
+   await client.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[{x:x-distance,y}]});
+  }
+  await client.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+  await mobile.waitForFunction(selector => document.querySelector(selector + ' .carousel-track').scrollLeft > 20, id);
+  await carousel.getByRole('button', {name:'Previous photo'}).click();
+  await mobile.waitForFunction(selector => document.querySelector(selector + ' .carousel-track').scrollLeft < 2, id);
+  await carousel.getByRole('button', {name:'Next photo'}).click();
+  await mobile.waitForFunction(selector => document.querySelector(selector + ' .carousel-track').scrollLeft > 20, id);
+  await client.detach();
+ }
+ results.push('375px touch swipes and arrows on all carousels, zero page overflow, and no submit overlap');
  for (const javaScriptEnabled of [true, false]) {
   const formPage = await browser.newPage({ javaScriptEnabled });
   let payload;

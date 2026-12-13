@@ -17,7 +17,6 @@
 (function () {
   const bar = document.querySelector(".mobile-actions");
   if (!bar) return;
-  const mobile = matchMedia("(max-width: 768px)");
   const controls = document.querySelectorAll(".site-footer a, .service-form button[type='submit']");
   let frame;
 
@@ -25,7 +24,6 @@
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = null;
-      if (!mobile.matches) return;
       const barRect = bar.getBoundingClientRect();
       const overlaps = Array.from(controls).some(control => {
         const rect = control.getBoundingClientRect();

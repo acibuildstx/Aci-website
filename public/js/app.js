@@ -1,9 +1,13 @@
 (function () {
   const cfg = window.ACI_CONFIG;
   const esc = window.ACI_UI.escape;
-  let categories = [];
-  let activeSlug = "";
-  const categoryOrder = ["property-maintenance", "flooring", "tile", "painting", "carpentry", "fences", "decks", "kitchens", "bathrooms"];
+  const filters = [
+    ["all", "All"], ["flooring", "Flooring"], ["tile", "Tile Work"],
+    ["painting", "Painting"], ["carpentry", "Carpentry"], ["fences", "Fences"],
+    ["decks", "Decks"], ["kitchens", "Kitchen Remodels"], ["bathrooms", "Bathroom Remodels"],
+    ["cabinetry", "Cabinets"], ["patios", "Patios"], ["windows-doors", "Windows & Doors"],
+    ["renovations", "Renovations"]
+  ];
   let lastFocus;
   function closeLightbox() { document.getElementById("lightbox").hidden = true; lastFocus?.focus(); }
 
@@ -31,150 +35,111 @@
   }
 
   async function loadGalleryData() {
-    let initialized = false;
+    let categories = cfg.starterCategories;
     try {
-      const res = await fetch("/api/gallery");
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.categories) && data.initialized === true) {
-          initialized = true;
-          categories = data.categories.filter(c => c.visible && c.photos?.length);
-        }
+      const response = await fetch("/api/gallery");
+      if (response.ok) {
+        const data = await response.json();
+        if (data.initialized && Array.isArray(data.categories)) categories = data.categories;
       }
-    } catch (_) {
-      // Fallback to starter config if D1 is not yet bound
+    } catch {
+      // Starter photos are available while the gallery API is unreachable.
     }
-    if (!initialized) {
-      categories = cfg.starterCategories.filter(c => c.visible && c.photos.length);
+    const visible = categories.filter(category => category.visible && category.photos?.length);
+    const photosFor = slug => visible.find(category => category.slug === slug)?.photos ?? [];
+    const maintenance = photosFor("property-maintenance");
+    if (document.getElementById("maintenanceCarousel") && maintenance.length) {
+      renderCarousel("maintenanceCarousel", maintenance, "Property Maintenance");
+      document.getElementById("maintenanceProjects").hidden = false;
     }
-    const maintenance = categories.find(category => category.slug === "property-maintenance");
-    renderMaintenanceStrip(maintenance);
-    if (!document.getElementById("galleryTabs")) return;
-    categories = categories.filter(category => category.slug !== "property-maintenance");
-    categories.sort((a, b) => {
-      const rank = slug => categoryOrder.indexOf(slug) < 0 ? 100 : categoryOrder.indexOf(slug);
-      return rank(a.slug) - rank(b.slug) || (a.sort_order ?? 0) - (b.sort_order ?? 0);
-    });
-    if (categories.length && !categories.some(c => c.slug === activeSlug)) {
-      activeSlug = categories[0].slug;
-    }
-    renderGalleryControls();
-    renderActiveCategory();
-  }
 
-  function renderMaintenanceStrip(category) {
-    const strip = document.querySelector(".pm-photo-strip");
-    if (!strip || !category) return;
-    for (const photo of category.photos.slice(0, 8)) {
+    const tabs = document.getElementById("galleryTabs");
+    if (!tabs) return;
+    const weekly = photosFor(cfg.weeklyProjectSlug);
+    const featured = document.getElementById("weeklyPhoto");
+    if (weekly.length) {
+      featured.src = resolveMediaUrl(weekly[0].url);
+      document.getElementById("weekly-project").hidden = false;
+      if (weekly.length > 1) {
+        renderCarousel("previousCarousel", weekly.slice(1), "Previous Projects", true);
+        document.getElementById("weeklyArchive").hidden = false;
+      }
+    }
+
+    for (const [slug, label] of filters) {
       const button = document.createElement("button");
       button.type = "button";
+      button.className = "gallery-tab";
+      button.textContent = label;
+      button.onclick = () => {
+        for (const tab of tabs.children) tab.setAttribute("aria-pressed", String(tab === button));
+        const photos = slug === "all"
+          ? filters.slice(1).flatMap(([category]) => photosFor(category))
+          : photosFor(slug);
+        renderCarousel("workCarousel", photos, label);
+        document.getElementById("galleryEmpty").hidden = photos.length > 0;
+      };
+      tabs.append(button);
+    }
+    tabs.firstElementChild.click();
+  }
+
+  function renderCarousel(id, photos, label, photoOnly = false) {
+    const carousel = document.getElementById(id);
+    carousel.resizeObserver?.disconnect();
+    carousel.hidden = photos.length === 0;
+    carousel.innerHTML = `
+      <div class="carousel-track" tabindex="0" aria-label="Scrollable photos"></div>
+      <div class="carousel-controls">
+        <button type="button" aria-label="Previous photo">‹</button>
+        <span class="carousel-counter" aria-live="polite"></span>
+        <button type="button" aria-label="Next photo">›</button>
+      </div>`;
+    const track = carousel.firstElementChild;
+    const [previous, counter, next] = carousel.lastElementChild.children;
+    const cards = photos.map((photo, index) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "carousel-card";
       const image = document.createElement("img");
       image.src = resolveMediaUrl(photo.url);
-      image.alt = photo.caption || `Property maintenance project ${strip.children.length + 1}`;
+      image.alt = photoOnly ? `Previous project ${index + 1}` : photo.caption || `${label} project ${index + 1}`;
       image.loading = "lazy";
-      button.append(image);
-      button.addEventListener("click", () => openLightbox(photo, category.name));
-      strip.append(button);
-    }
-    strip.hidden = false;
-  }
-
-  function renderGalleryControls() {
-    const tabsEl = document.getElementById("galleryTabs");
-    const selectEl = document.getElementById("mobileCategorySelect");
-
-    tabsEl.innerHTML = categories.map(cat => `
-      <button
-        type="button"
-        class="gallery-tab"
-        role="tab"
-        aria-selected="${cat.slug === activeSlug}"
-        data-slug="${esc(cat.slug)}">
-        ${esc(cat.name)}
-      </button>
-    `).join("");
-
-    selectEl.innerHTML = categories.map(cat => `
-      <option value="${esc(cat.slug)}" ${cat.slug === activeSlug ? "selected" : ""}>${esc(cat.name)}</option>
-    `).join("");
-
-    tabsEl.querySelectorAll(".gallery-tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        activeSlug = btn.dataset.slug;
-        renderGalleryControls();
-        renderActiveCategory();
-      });
+      card.append(image);
+      card.onclick = () => openLightbox(photoOnly ? { url: photo.url } : photo, photoOnly ? "" : label);
+      return card;
     });
+    track.append(...cards);
+    if (!cards.length) return;
 
-    selectEl.onchange = (e) => {
-      activeSlug = e.target.value;
-      renderGalleryControls();
-      renderActiveCategory();
+    const offsets = () => cards.map(card => card.offsetLeft);
+    const syncControls = () => {
+      const start = track.scrollLeft;
+      const end = start + track.clientWidth;
+      const positions = offsets();
+      const first = positions.findIndex(position => position >= start - 2);
+      const last = positions.findLastIndex(position => position + cards[0].offsetWidth <= end + 2);
+      const from = Math.max(0, Math.min(first < 0 ? cards.length - 1 : first, last)) + 1;
+      const to = Math.max(from, last + 1);
+      const text = `${from === to ? from : `${from}–${to}`} / ${cards.length}`;
+      if (counter.textContent !== text) counter.textContent = text;
+      previous.setAttribute("aria-disabled", String(start <= 2));
+      next.setAttribute("aria-disabled", String(end >= track.scrollWidth - 2));
     };
-  }
-
-  function renderActiveCategory() {
-    const cat = categories.find(c => c.slug === activeSlug);
-    if (!cat) {
-      document.getElementById("activeCategoryTitle").textContent = "";
-      document.getElementById("activeCategoryCount").textContent = "0 Featured Photos";
-      document.getElementById("galleryGrid").replaceChildren();
-      return;
-    }
-
-    // Gallery limits can be adjusted per category without changing the others.
-    // The owner's three preferred images should be first in each photos array.
-    const photoLimits = {
-      "flooring": 10,
-      "tile": 10,
-      "renovations": 7
+    const move = direction => {
+      const max = track.scrollWidth - track.clientWidth;
+      const positions = [...new Set(offsets().map(position => Math.min(position, max)))];
+      const target = direction > 0
+        ? positions.find(position => position > track.scrollLeft + 2)
+        : positions.findLast(position => position < track.scrollLeft - 2);
+      if (target !== undefined) track.scrollTo({ left: target });
     };
-    const photoLimit = photoLimits[cat.slug] ?? 5;
-    const featuredPhotos = (cat.photos || []).slice(0, photoLimit);
-    document.getElementById("activeCategoryTitle").textContent = cat.name;
-    document.getElementById("activeCategoryCount").textContent =
-      `${featuredPhotos.length} Featured Photo${featuredPhotos.length === 1 ? "" : "s"}`;
-
-    const grid = document.getElementById("galleryGrid");
-    if (!featuredPhotos.length) {
-      grid.innerHTML = `<p class="section-intro">Project photographs for ${esc(cat.name)} are being updated.</p>`;
-      return;
-    }
-
-    // Show both stages together when every featured photo has a matching before image.
-    if (cat.slug === "before-after" && featuredPhotos.every(photo => photo.before_url)) {
-      grid.classList.add("ba-gallery");
-      grid.innerHTML = featuredPhotos.map((photo, idx) => `
-        <figure tabindex="0" role="button" class="photo-card ba-pair-card" data-photo-idx="${idx}" style="margin:0;">
-          <div class="ba-pair-images">
-            <div><span>Before</span><img src="${resolveMediaUrl(photo.before_url)}" alt="Before: ${esc(photo.caption || cat.name)}" loading="lazy" /></div>
-            <div><span>${idx === 3 ? "Progress" : "After"}</span><img src="${resolveMediaUrl(photo.url)}" alt="${idx === 3 ? "Progress" : "After"}: ${esc(photo.caption || cat.name)}" loading="lazy" /></div>
-          </div>
-        </figure>
-      `).join("");
-      grid.querySelectorAll(".photo-card").forEach(card => {
-        card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); } });
-        card.addEventListener("click", () => openLightbox(featuredPhotos[Number(card.dataset.photoIdx)], cat.name));
-      });
-      return;
-    }
-    grid.classList.remove("ba-gallery");
-    grid.innerHTML = featuredPhotos.map((photo, idx) => `
-      <figure tabindex="0" role="button" class="photo-card" data-photo-idx="${idx}" style="margin:0;">
-        <div class="photo-card-img-wrap">
-          <img src="${resolveMediaUrl(photo.url)}" alt="${esc(photo.caption || cat.name)}" loading="lazy" />
-          ${photo.before_url ? `<span class="ba-badge">Before &amp; After</span>` : ""}
-        </div>
-      </figure>
-    `).join("");
-
-    grid.querySelectorAll(".photo-card").forEach(card => {
-      card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); } });
-      card.addEventListener("click", () => {
-        const photo = featuredPhotos[Number(card.dataset.photoIdx)];
-        openLightbox(photo, cat.name);
-      });
-    });
+    previous.onclick = () => move(-1);
+    next.onclick = () => move(1);
+    track.addEventListener("scroll", syncControls, { passive: true });
+    carousel.resizeObserver = new ResizeObserver(syncControls);
+    carousel.resizeObserver.observe(track);
+    syncControls();
   }
 
   function openLightbox(photo, categoryName) {
@@ -200,23 +165,13 @@
     }
 
     cap.textContent = categoryName;
+    cap.hidden = !categoryName;
     lb.hidden = false;
     lastFocus = document.activeElement;
     document.getElementById("lightboxClose").focus();
   }
 
-  function setupPresetsAndLightbox() {
-    document.addEventListener("click", (e) => {
-      const preset = e.target.closest("[data-preset-service]");
-      if (preset) {
-        const select = document.getElementById("serviceType");
-        const val = preset.dataset.presetService;
-        if ([...select.options].some(o => o.value === val)) {
-          select.value = val;
-        }
-      }
-    });
-
+  function setupLightbox() {
     document.getElementById("lightboxClose").onclick = closeLightbox;
     document.getElementById("lightboxCloseBg").onclick = closeLightbox;
     document.addEventListener("keydown", (e) => {
@@ -227,6 +182,6 @@
 
 
   if (document.getElementById("heroImg")) renderStaticSections();
-  setupPresetsAndLightbox();
+  setupLightbox();
   loadGalleryData();
 })();

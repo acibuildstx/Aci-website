@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ACI Gallery &amp; Category Manager | Owner Admin</title>
   <link rel="stylesheet" href="/css/tokens.css" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/styles.css?v=project-carousels" />
   <style>
     .admin-bar { background: var(--text-navy); color: #fff; padding: 1rem 0; border-bottom: 2px solid var(--accent-gold); }
     .admin-bar-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
@@ -63,7 +63,7 @@
     </aside>
 
     <section class="admin-panel">
-      <div class="form-row">
+      <div class="form-row" id="categorySettings">
         <div class="form-group">
           <label for="editCatName">Category Display Name</label>
           <input type="text" id="editCatName" class="form-control" />
@@ -79,7 +79,7 @@
 
       <div class="file-drop-zone" style="margin-top:0.5rem;">
         <input type="file" id="adminUploadInput" accept="image/*" multiple />
-        <p class="drop-title">+ Upload Photographs to This Category</p>
+        <p class="drop-title" id="adminUploadTitle">+ Upload Photographs to This Category</p>
         <p class="drop-hint">Automatically creates optimized WebP for the website &amp; saves original high-res backup to private R2 vault</p>
       </div>
 
@@ -107,7 +107,7 @@
   </dialog>
 
   <script src="/js/ui-utils.js"></script>
-  <script src="/js/site-config.js?v=owner-photos-v2"></script>
-  <script src="/js/admin.js?v=inquiry-handoff-pages"></script>
+  <script src="/js/site-config.js?v=project-carousels"></script>
+  <script src="/js/admin.js?v=project-carousels"></script>
 </body>
 </html>

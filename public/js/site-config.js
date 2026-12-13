@@ -1,5 +1,6 @@
 window.ACI_CONFIG = {
   companyName: "Absolute Custom Installations",
+  weeklyProjectSlug: "project-of-the-week",
   shortName: "ACI",
   tagline: "Repair • Remodel • Renovate",
   phoneDisplay: "409-919-0038",
@@ -196,19 +197,6 @@ window.ACI_CONFIG = {
         {"id": "fence-03", "url": "photos/fences/fence-03.webp", "caption": "", "is_cover": false},
         {"id": "fence-04", "url": "photos/fences/fence-04.webp", "caption": "", "is_cover": false},
         {"id": "fence-05", "url": "photos/fences/fence-05.webp", "caption": "", "is_cover": false}
-      ]
-    },
-    {
-      slug: "roofing",
-      name: "Roofing",
-      visible: true,
-      sort_order: 14,
-      photos: [
-        {"id": "roofing-01", "url": "photos/roofing/roofing-01.webp", "caption": "", "is_cover": true},
-        {"id": "roofing-02", "url": "photos/roofing/roofing-02.webp", "caption": "", "is_cover": false},
-        {"id": "roofing-03", "url": "photos/roofing/roofing-03.webp", "caption": "", "is_cover": false},
-        {"id": "roofing-04", "url": "photos/roofing/roofing-04.webp", "caption": "", "is_cover": false},
-        {"id": "roofing-05", "url": "photos/roofing/roofing-05.webp", "caption": "", "is_cover": false}
       ]
     },
     {

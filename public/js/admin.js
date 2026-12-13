@@ -1,5 +1,8 @@
 (function () {
   const esc = window.ACI_UI.escape;
+  const weeklySlug = window.ACI_CONFIG.weeklyProjectSlug;
+  const isRoofing = category => category.slug === "roofing" || category.name.trim().toLowerCase() === "roofing";
+  const weeklyCategory = () => state.find(category => category.slug === weeklySlug);
   let ready = false;
   let state = JSON.parse(JSON.stringify(window.ACI_CONFIG.starterCategories));
   let heroImage = null;
@@ -24,14 +27,14 @@
     statusEl.textContent = text;
   }
 
-  async function compressToWebP(file, maxWidth = 1600, quality = 0.84) {
+  async function compressToWebP(file, maxDimension = 1600, quality = 0.84) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       const url = URL.createObjectURL(file);
       img.onload = () => {
         URL.revokeObjectURL(url);
         if (img.width * img.height > 60000000) { reject(new Error("Image is too large to process. Resize it first.")); return; }
-        const scale = Math.min(1, maxWidth / img.width);
+        const scale = Math.min(1, maxDimension / Math.max(img.width, img.height));
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
@@ -53,7 +56,12 @@
       heroImage = data.heroImage ?? null;
       version = data.version;
       if (version !== null && typeof version !== "string") throw new Error("Reload the Owner Portal to use the current gallery editor.");
-      selectedSlug = state[0]?.slug;
+      if (!weeklyCategory()) {
+        state.push({ slug: weeklySlug, name: "Project of the Week", visible: true, sort_order: 0, photos: [] });
+      }
+      weeklyCategory().name = "Project of the Week";
+      weeklyCategory().visible = true;
+      selectedSlug = state.find(category => category.slug !== weeklySlug && !isRoofing(category))?.slug ?? weeklySlug;
       ready = true;
       updateSaveControls();
       setStatus("Gallery database connected; uploads require R2");
@@ -70,7 +78,7 @@
 
   function renderCategories() {
     const list = document.getElementById("adminCategoryList");
-    list.innerHTML = state.map((cat, idx) => `
+    list.innerHTML = state.map((cat, idx) => isRoofing(cat) ? "" : `
       <div class="cat-row ${cat.slug === selectedSlug ? "active" : ""}" data-slug="${esc(cat.slug)}">
         <div data-select-category role="button" tabindex="0" aria-pressed="${cat.slug === selectedSlug}">
           <span>${esc(cat.name)}</span>
@@ -118,6 +126,13 @@
     const cat = state.find(c => c.slug === selectedSlug);
     if (!cat) return;
 
+    const weekly = cat.slug === weeklySlug;
+    document.getElementById("categorySettings").hidden = weekly;
+    document.getElementById("adminUploadInput").multiple = !weekly;
+    document.getElementById("adminUploadInput").setAttribute("aria-label", weekly ? "Upload Project of the Week photo" : "Upload category photos");
+    document.getElementById("adminUploadTitle").textContent = weekly
+      ? "+ Upload Project of the Week"
+      : "+ Upload Photographs to This Category";
     const nameInput = document.getElementById("editCatName");
     const visSelect = document.getElementById("editCatVisible");
     nameInput.value = cat.name;
@@ -137,19 +152,22 @@
     grid.innerHTML = (cat.photos || []).map((p, idx) => `
       <div class="photo-admin-card">
         <img src="${window.ACI_UI.media(p.url)}" alt="${esc(p.caption || "")}" />
-        <input type="text" class="form-control" style="padding:0.4rem;font-size:0.82rem;" value="${esc(p.caption || "")}" placeholder="Photo caption..." data-cap-idx="${idx}" />
+        ${weekly ? "" : `<input type="text" class="form-control" style="padding:0.4rem;font-size:0.82rem;" value="${esc(p.caption || "")}" placeholder="Photo caption..." data-cap-idx="${idx}" />`}
         <div style="font-size:0.75rem;color:var(--text-muted);">
-          ${idx < 3 ? "★ Featured in top 3" : "Portfolio archive"} ${p.is_cover ? "• Category Cover" : ""} ${p.url === heroImage ? "• Homepage Hero" : ""} ${p.before_url ? "• Has Before Pair" : ""}
+          ${weekly ? (idx === 0 ? "Current spotlight" : "Previous Projects") : `${p.is_cover ? "Category Cover" : ""} ${p.url === heroImage ? "• Homepage Hero" : ""} ${p.before_url ? "• Has Before Pair" : ""}`}
         </div>
         <div class="admin-btn-row">
-          <button type="button" class="mini-btn" data-move-p="-1" data-pidx="${idx}" ${idx === 0 ? "disabled" : ""}>←</button>
-          <button type="button" class="mini-btn" data-move-p="1" data-pidx="${idx}" ${idx === cat.photos.length - 1 ? "disabled" : ""}>→</button>
+          <button type="button" class="mini-btn" data-move-p="-1" aria-label="Move photo earlier" data-pidx="${idx}" ${idx <= (weekly ? 1 : 0) ? "disabled" : ""}>←</button>
+          <button type="button" class="mini-btn" data-move-p="1" aria-label="Move photo later" data-pidx="${idx}" ${(weekly && idx === 0) || idx === cat.photos.length - 1 ? "disabled" : ""}>→</button>
+          ${!weekly || idx > 0 ? `<button type="button" class="mini-btn gold" data-weekly="${idx}">Set as Project of the Week</button>` : ""}
+          ${weekly ? "" : `
           <button type="button" class="mini-btn gold" data-cover="${idx}">Set Cover</button>
           <button type="button" class="mini-btn gold" data-hero="${idx}">Set Hero</button>
           <button type="button" class="mini-btn" data-replace="${esc(p.id)}">Replace Photo</button>
           <button type="button" class="mini-btn" data-ba="${esc(p.id)}">+ Before Pair</button>
           <button type="button" class="mini-btn" data-move-photo="${esc(p.id)}" ${state.length < 2 ? "disabled" : ""}>Move to Category</button>
           ${p.previous_url ? `<button type="button" class="mini-btn" data-restore-photo="${esc(p.id)}">Restore Previous</button>` : ""}
+          `}
           <button type="button" class="mini-btn danger" data-del="${idx}">Delete</button>
         </div>
       </div>
@@ -166,6 +184,18 @@
         if (t < 0 || t >= cat.photos.length) return;
         [cat.photos[i], cat.photos[t]] = [cat.photos[t], cat.photos[i]];
         renderEditor();
+      };
+    });
+
+    grid.querySelectorAll("[data-weekly]").forEach(button => {
+      button.onclick = () => {
+        const photo = cat.photos[Number(button.dataset.weekly)];
+        const projects = weeklyCategory().photos;
+        if (projects[0]?.url === photo.url) return;
+        const archiveIndex = projects.findIndex(project => project.url === photo.url);
+        if (archiveIndex !== -1) projects.splice(archiveIndex, 1);
+        projects.unshift({ id: crypto.randomUUID(), url: photo.url, caption: "" });
+        photoChanged("Project of the Week updated.");
       };
     });
 
@@ -317,7 +347,7 @@
   function movePhoto(cat, id) {
     const original = { ...cat.photos.find(photo => photo.id === id) };
     editPhoto(async () => {
-      const eligible = destination => destination !== cat && !destination.photos.some(photo =>
+      const eligible = destination => destination !== cat && destination.slug !== weeklySlug && !isRoofing(destination) && !destination.photos.some(photo =>
         photo.id === id || (original.is_cover && photo.is_cover));
       const destinations = state.filter(eligible);
       if (!destinations.length) throw new Error("No destination can keep this photo’s ID and cover status. Choose a different source cover first if needed.");
@@ -353,26 +383,32 @@
   document.getElementById("adminUploadInput").addEventListener("change", async (e) => {
     const cat = state.find(c => c.slug === selectedSlug);
     const files = Array.from(e.target.files || []);
-    if (!cat || !files.length) return;
+    if (!cat || !files.length || saving || pendingPhotoEdits) { e.target.value = ""; return; }
 
     pendingPhotoEdits++;
     updateSaveControls();
     setStatus(`Optimizing & uploading ${files.length} photo(s)...`);
     try {
-    for (const file of files) {
-      if (file.size > 25 * 1024 * 1024) throw new Error("Maximum image size is 25MB.");
-      const webpBlob = await compressToWebP(file);
-      const url = await uploadAdminImage(webpBlob, file, `${cat.slug}-${Date.now()}.webp`, cat.slug);
-      cat.photos.push({
-        id: crypto.randomUUID(),
-        url,
-        caption: file.name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "),
-        is_cover: cat.photos.length === 0
-      });
-    }
-    renderCategories();
-    renderEditor();
-    setStatus("Photos uploaded; save draft or publish to persist gallery changes");
+      for (const file of files) {
+        if (file.size > 25 * 1024 * 1024) throw new Error("Maximum image size is 25MB.");
+        const webpBlob = await compressToWebP(file);
+        const url = await uploadAdminImage(webpBlob, file, `${cat.slug}-${Date.now()}.webp`, cat.slug);
+        const photo = {
+          id: crypto.randomUUID(),
+          url,
+          caption: cat.slug === weeklySlug ? "" : file.name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "),
+          is_cover: cat.photos.length === 0
+        };
+        if (cat.slug === weeklySlug) cat.photos.unshift(photo);
+        else cat.photos.push(photo);
+      }
+      if (cat.slug === weeklySlug) {
+        photoChanged("Project of the Week uploaded.");
+      } else {
+        renderCategories();
+        renderEditor();
+        setStatus("Photos uploaded; save draft or publish to persist gallery changes");
+      }
     } catch (error) { setStatus(error.message); renderCategories(); renderEditor(); }
     finally {
       e.target.value = "";
@@ -385,7 +421,7 @@
     const name = prompt("Enter new category name:");
     if (!name) return;
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-    if (!slug || slug.length > 80 || name.length > 100 || state.some(c => c.slug === slug)) { setStatus("Choose a unique category name (maximum 100 characters)."); return; }
+    if (!slug || slug === "roofing" || slug.length > 80 || name.length > 100 || state.some(c => c.slug === slug)) { setStatus("Choose a unique category name (maximum 100 characters)."); return; }
     state.push({ slug, name, visible: true, sort_order: state.length + 1, photos: [] });
     selectedSlug = slug;
     renderCategories();
