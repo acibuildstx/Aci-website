@@ -29,16 +29,19 @@ export async function onRequestPost({ request, env }) {
   const now = new Date(Math.max(Date.now(), (Date.parse(row?.updated_at) || 0) + 1)).toISOString();
   // One conditional statement compares the loaded snapshot and writes draft and published rows atomically.
   const result = await env.ACI_DB.prepare(`
-    WITH current AS MATERIALIZED (${currentState}),
-    targets(id) AS (SELECT ?1 UNION ALL SELECT ?2 WHERE ?3 = 'publish')
+    WITH current AS MATERIALIZED (
+      SELECT id, updated_at FROM gallery_state
+      WHERE id IN (?, ?) ORDER BY id = ? DESC LIMIT 1
+    )
     INSERT INTO gallery_state (id, payload, updated_at)
-    SELECT id, ?4, ?5 FROM targets
-    WHERE (SELECT id FROM current) IS ?6
-      AND (SELECT updated_at FROM current) IS ?7
+    SELECT targets.id, ?, ?
+    FROM (SELECT ? AS id UNION ALL SELECT ? WHERE ? = 'publish') AS targets
+    LEFT JOIN current ON TRUE
+    WHERE current.id IS ? AND current.updated_at IS ?
     ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at
     RETURNING id, updated_at
-  `).bind(GALLERY_DRAFT_ID, GALLERY_PUBLISHED_ID, data.mode, payload, now,
-    row?.id ?? null, row?.updated_at ?? null).all();
+  `).bind(GALLERY_DRAFT_ID, GALLERY_PUBLISHED_ID, GALLERY_DRAFT_ID, payload, now,
+    GALLERY_DRAFT_ID, GALLERY_PUBLISHED_ID, data.mode, row?.id ?? null, row?.updated_at ?? null).all();
   const draft = result.results.find(saved => saved.id === GALLERY_DRAFT_ID);
   if (!draft) throw new HttpError(409, 'The database could not save the gallery because its version changed during the save.');
   return json({ ok: true, mode: data.mode, version: version(draft) });
