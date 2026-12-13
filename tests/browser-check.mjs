@@ -7,14 +7,19 @@ const results=[];
 try {
  const page=await browser.newPage({reducedMotion:'reduce'}); const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base);
- const work = page.locator('#workCarousel');
- await work.locator('.carousel-card').first().waitFor();
- assert.equal(await page.locator('.gallery-tab[aria-pressed="true"]').textContent(), 'All');
- assert.deepEqual(await page.locator('.gallery-tab').allTextContents(), [
-  'All','Flooring','Tile Work','Painting','Carpentry','Fences','Decks','Kitchen Remodels',
-  'Bathroom Remodels','Cabinets','Patios','Windows & Doors','Renovations'
+ const cards = page.locator('#tradeGrid button');
+ await cards.first().waitFor();
+ assert.deepEqual(await page.evaluate(async () => {
+  await document.fonts.ready;
+  return [...document.fonts].filter(font => font.status === 'loaded').map(font => font.family.replaceAll('"','')).sort();
+ }), ['Cormorant Garamond','Plus Jakarta Sans']);
+ assert.deepEqual(await cards.allTextContents(), [
+  'Property Maintenance & Repairs','Flooring & Tile','Photos coming soonPunch Lists / Make-Readies',
+  'Outdoor Repairs & Improvements','Kitchen Renovations','Bathroom Renovations'
  ]);
- assert.equal(await page.getByRole('link', {name:'Request a Free Estimate'}).getAttribute('href'), '#estimate-form');
+ assert.equal(await cards.nth(2).isDisabled(), true);
+ assert.equal(await cards.locator('img').count(), 5);
+ assert.equal(await page.getByRole('link', {name:'REQUEST AN ESTIMATE'}).getAttribute('href'), '#estimate-form');
  const missing = await page.request.get(base + '/missing-page-check');
  assert.equal(missing.status(), 404);
  assert.match(await missing.text(), /<h1[^>]*>Page not found<\/h1>/);
@@ -30,12 +35,15 @@ try {
    await share.getByRole('button', {name:'Send to a Friend'}).click();
   }
  }
- await page.getByRole('button', {name:'Flooring',exact:true}).click();
  const starterCategories = await page.evaluate(() => window.ACI_CONFIG.starterCategories);
- assert.deepEqual(await work.locator('img').evaluateAll(images => images.map(image => image.getAttribute('src'))),
-  starterCategories.find(category => category.slug === 'flooring').photos.map(photo => '/' + photo.url));
- await work.locator('.carousel-card').first().focus();
- await page.keyboard.press('Enter');
+ const flooring = starterCategories.find(category => category.slug === 'flooring').photos;
+ await cards.nth(1).press('Enter');
+ const photo = page.locator('#lightboxMedia img').last();
+ assert.equal(await photo.getAttribute('src'), '/' + flooring[0].url);
+ await page.keyboard.press('ArrowRight');
+ assert.equal(await photo.getAttribute('src'), '/' + flooring[1].url);
+ await page.locator('#photoNav button').first().click();
+ assert.equal(await photo.getAttribute('src'), '/' + flooring[0].url);
  assert.equal(await page.locator('#lightbox').isVisible(), true);
  await page.keyboard.press('Escape');
  assert.equal(await page.locator('#lightbox').isVisible(), false);
@@ -56,7 +64,7 @@ try {
  assert.equal(await page.locator('main form button[type=submit]').count(), 1);
  await page.unroute('**/api/gallery');
  await page.goto(base);
- results.push('Homepage filters, keyboard lightbox, weekly spotlight and photo-only archive, and maintenance carousel verified');
+ results.push('Trade covers, keyboard lightbox, weekly spotlight and photo-only archive, and maintenance carousel verified');
  await page.locator('#custName').fill('Test Customer');await page.locator('#custPhone').fill('4099190038');await page.locator('#custEmail').fill('test@example.com');await page.locator('#custLocation').fill('Galveston');await page.locator('#projectDesc').fill('Test only');
  await page.route('**/api/submit-inquiry',r=>r.fulfill({status:201,json:{saved:true,notification:'failed',inquiryId:'test-reference'}}));await page.locator('#submitBtn').click();await page.locator('#formFeedback').waitFor();assert.ok((await page.locator('#formFeedback').textContent()).includes('notification failed'));assert.ok(!(await page.locator('#formFeedback').textContent()).includes('securely sent'));results.push('Saved request with failed email shows accurate warning and reference');
  await page.locator('#serviceType').selectOption('Renovate');
@@ -100,6 +108,21 @@ try {
  assert.equal(await estimatorLink.getAttribute('href'), `https://aci-estimator.pages.dev/?inquiryId=${requestId}`);
  assert.equal(await estimatorLink.getAttribute('target'), '_blank');
  assert.equal(await estimatorLink.getAttribute('rel'), 'noopener');
+ const remove = page.locator('#inquiriesList button');
+ page.once('dialog', dialog => dialog.dismiss());
+ await remove.click();
+ assert.equal(await remove.count(), 1);
+ await page.route('**/api/inquiries/' + requestId, route => {
+  assert.equal(route.request().method(), 'DELETE');
+  return route.fulfill({json:{deleted:true}});
+ });
+ page.once('dialog', dialog => {
+  assert.equal(dialog.message(), 'Delete this service request and any attached files?');
+  return dialog.accept();
+ });
+ await remove.click();
+ await remove.waitFor({state:'detached'});
+ results.push('Owner deletion cancellation and confirmed removal verified with mocked API');
  results.push('Owner request link carries only the inquiry reference');
  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Admin overflow ${width}`);}
  await page.locator('[data-move-p="1"]').first().click();await page.locator('#saveDraftBtn').click();await page.waitForFunction(()=>document.querySelector('#adminStatus').textContent.includes('Draft Saved'));assert.equal(saved.categories[0].photos[0].caption,'Second');
@@ -231,8 +254,10 @@ try {
  assert.deepEqual(weeklyOrder(), ['second-week','third-week'].map(mediaUrl));
  assert.equal(saved.mode, 'publish');
  const publishedPage = await browser.newPage();
+ await publishedPage.route('**/api/public-media/**', route => route.fulfill({contentType:'image/webp',body:readFileSync(new URL('../public/photos/kitchens/kitchen-cover.webp',import.meta.url))}));
  await publishedPage.route('**/api/gallery', r => r.fulfill({json:{initialized:true,categories:saved.categories}}));
  await publishedPage.goto(base);
+ await publishedPage.locator('#weekly-project').scrollIntoViewIfNeeded();
  await publishedPage.locator('#weeklyPhoto').waitFor();
  assert.equal(await publishedPage.locator('#weeklyPhoto').getAttribute('src'), mediaUrl('second-week'));
  assert.equal(await publishedPage.locator('#previousCarousel img').getAttribute('src'), mediaUrl('third-week'));
@@ -245,13 +270,31 @@ try {
  assert.ok((await status.textContent()).includes('changed'));
  results.push('Photo replacement, preview, draft gate, cover metadata, rollback, reorder, category move, removal, failed upload and save conflict verified');
  const mobile = await browser.newPage({reducedMotion:'reduce', isMobile:true, hasTouch:true});
- for (const width of [375, 768, 1440]) {
+ for (const width of [360, 375, 390, 412, 768, 1440]) {
   await mobile.setViewportSize({width,height:800});
   for (const path of ['/', '/reviews', '/property-managers', '/missing-page-check']) {
    await mobile.goto(base + path);
+   assert.doesNotMatch(await mobile.locator('body').innerText(), /\bproof\b/i);
+   if (path === '/') {
+    const grid = mobile.locator('#tradeGrid');
+    await grid.locator('img').first().waitFor();
+    assert.equal(await grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), width <= 760 ? 2 : 3);
+    await grid.locator('button').first().tap();
+    await mobile.locator('#photoNav button').last().tap();
+    assert.match(await mobile.locator('#lightboxCaption').textContent(), /Repairs · 2 \//);
+    const controls = mobile.locator('#lightbox button');
+    assert.ok(await controls.evaluateAll(buttons => {
+      const boxes = buttons.map(b => b.getBoundingClientRect());
+      return boxes.every((a,i) => boxes.slice(i+1).every(b =>
+        a.right <= b.left || a.left >= b.right || a.top >= b.bottom || a.bottom <= b.top));
+    }));
+    await mobile.locator('#lightboxClose').tap();
+    await mobile.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+    await mobile.waitForFunction(() => !document.querySelector('.mobile-actions').hasAttribute('data-overlap'));
+   }
    const bar = mobile.getByRole('navigation', {name:'Quick contact'});
    assert.equal(await bar.isVisible(), true);
-   assert.deepEqual(await bar.getByRole('link').allTextContents(), ['Text Us']);
+   assert.deepEqual(await bar.getByRole('link').allTextContents(), ['Text Thomas']);
    assert.equal(await bar.getByRole('link').getAttribute('href'), 'sms:4099190038');
    assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), width);
    assert.equal(await mobile.locator('.brand-phone').getAttribute('href'), 'tel:4099190038');
@@ -289,7 +332,7 @@ try {
   ...starterCategories,
   {slug:'project-of-the-week', visible:true, photos:weeklyPhotos}
  ]}}));
- for (const [path, id] of [['/', '#workCarousel'], ['/', '#previousCarousel'], ['/property-managers', '#maintenanceCarousel']]) {
+ for (const [path, id] of [['/', '#previousCarousel'], ['/property-managers', '#maintenanceCarousel']]) {
   await mobile.goto(base + path);
   const carousel = mobile.locator(id);
   const track = carousel.locator('.carousel-track');

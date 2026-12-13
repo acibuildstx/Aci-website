@@ -15,7 +15,7 @@ window.ACI_CONFIG = {
     headline: "Built with skill. Finished with pride.",
     subheadline: "Absolute Custom Installations handles repairs, installations, and renovations for homes and businesses across Galveston County, Texas.",
     heroImage: "/photos/flooring/flooring-cover.webp",
-    primaryCta: "REQUEST SERVICE",
+    primaryCta: "REQUEST AN ESTIMATE",
     secondaryCta: "CALL NOW: 409-919-0038"
   },
 
@@ -24,9 +24,9 @@ window.ACI_CONFIG = {
     headline: "25 Years of Hands-On Experience in the Construction Industry.",
     body: "We show up as promised, communicate clearly, and do honest work. We handle repairs and property maintenance for homeowners, businesses, and property managers across Galveston County.",
     pillars: [
-      { label: "Hands-On Workmanship", detail: "One dependable contractor for carpentry, tile, cabinetry, painting, exteriors, and structural work." },
-      { label: "Built for Local Weather", detail: "Materials and installation methods suited for Galveston County humidity and weather." },
-      { label: "Clear Communication", detail: "Straightforward scopes, documented progress, and direct owner accountability." }
+      { label: "25 Years Hands-On Workmanship", detail: "One dependable contractor for repairs, drywall, painting, flooring, carpentry, doors, decks, and full rental turns—done right the first time." },
+      { label: "Practical Problem-Solving", detail: "I troubleshoot the root issue, repair what makes sense, and only replace what’s actually needed—saving you unnecessary tear-outs and expense." },
+      { label: "Clear Communication & Photo Updates", detail: "Straightforward pricing before work starts, direct updates from me, and before-and-after photos sent when the job is wrapped up." }
     ]
   },
 

@@ -1,3 +1,4 @@
+import { onRequestDelete as deleteInquiry } from "../functions/api/inquiries/[id].js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
@@ -309,8 +310,36 @@ test('owner inquiry list paginates by stable request order and omits extra custo
   const page = await first.json();
   assert.deepEqual(page.inquiries.map(row => row.id), ids.slice(1).reverse());
   assert.deepEqual(Object.keys(page.inquiries[0]).sort(), ['created_at', 'id', 'location', 'name', 'service']);
+  e.ACI_DB.db.prepare("DELETE FROM inquiries WHERE id = ?").run(page.inquiries.at(-1).id);
   const second = await run(listInquiries, request(`${path}?after=${page.next}`, null, headers), e);
   const rest = await second.json();
   assert.deepEqual(rest.inquiries.map(row => row.id), [ids[0]]);
   assert.equal(rest.next, null);
+});
+
+test('only the owner can delete a request and its private files, with retry after R2 failure', async () => {
+  const e = { ...env(), OWNER_PASSWORD: ownerPassword };
+  const create = async files => (await (await run(submit, request('/api/submit-inquiry', form({}, files)), e)).json()).inquiryId;
+  const id = await create([image(), image()]);
+  const other = await create([image()]);
+  const remove = (headers, target = id) => run(deleteInquiry, new Request('https://aci.test/api/inquiries/' + target,
+    { method: 'DELETE', headers }), e, { id: target });
+  assert.equal((await remove({})).status, 401);
+  assert.equal((await remove({...basic(), Origin:'https://outside.test'})).status, 403);
+  assert.equal((await remove(basic(), 'bad')).status, 400);
+  const storage = e.ACI_PRIVATE_BUCKET;
+  assert.equal(storage.files.size, 3);
+  const original = storage.delete;
+  storage.delete = async () => { throw new Error('R2 unavailable'); };
+  assert.equal((await remove(basic())).status, 500);
+  assert.equal(storage.files.size, 3);
+  storage.delete = original;
+  assert.equal((await remove(basic())).status, 200);
+  assert.equal((await remove(basic())).status, 404);
+  assert.equal(storage.files.size, 1);
+  assert.ok([...storage.files.keys()][0].startsWith('customer-submissions/' + other + '/'));
+  for (const table of ['inquiries','private_media_tokens','email_notifications']) {
+    const column = table === 'inquiries' ? 'id' : 'inquiry_id';
+    assert.deepEqual(e.ACI_DB.db.prepare(`SELECT ${column} AS id FROM ${table}`).all().map(row => row.id), [other]);
+  }
 });

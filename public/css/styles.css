@@ -608,8 +608,8 @@ img { max-width: 100%; display: block; }
   list-style: none;
 }
 
-.footer-links a { color: #C8CFD8; text-decoration: none; font-size: 0.9rem; }
-.footer-links a:hover { color: var(--accent-gold); }
+.footer-links a { color: #C87A28; text-decoration: none; font-size: 0.9rem; }
+.footer-links a:is(:hover, :focus-visible) { color: var(--accent-gold); }
 
 .lightbox {
   position: fixed;
@@ -981,3 +981,66 @@ body:has(#lightbox:not([hidden])) .mobile-actions,
 .reviews-referrals-home .share-options { margin-inline: auto; }
 .reviews-referrals-home .share-actions { justify-content: center; }
 .reviews-referrals-home .share-options input { text-align: center; }
+
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-serif); }
+button, input, textarea, select { font-family: var(--font-sans); }
+.hero-actions .btn-outline-gold { padding: .65rem .9rem; font-size: .8rem; align-self: center; }
+.trade-grid, .trust-boxes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.65rem, 2vw, 1.5rem);
+  margin: 1.5rem 0;
+}
+.trade-grid button, .trust-boxes > div {
+  border: var(--border-thin);
+  background: var(--bg-surface);
+  color: var(--text-navy);
+  padding: 1rem;
+  box-shadow: var(--shadow-subtle);
+}
+.trust-boxes h3 { margin: 0 0 .3rem; font-size: 1.4rem; }
+.request-steps { padding: 1rem 1rem 1rem 2.5rem; background: var(--bg-elevated); }
+.request-steps li + li { margin-top: .75rem; }
+.request-steps li::marker { font-weight: 700; }
+.trade-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .8rem;
+  padding: 0 .4rem .8rem;
+  font-weight: 700;
+  font-size: clamp(.85rem, 1.45vw, 1rem);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.trade-grid button:enabled { cursor: pointer; }
+.trade-grid button:enabled:is(:hover, :focus-visible) { border: var(--border-gold); box-shadow: var(--shadow-elevated); }
+.trade-grid :is(img, span) {
+  width: calc(100% + .8rem);
+  max-width: none;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--bg-elevated);
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+body:has(#lightbox:not([hidden])) { overflow: hidden; }
+.lightbox-media { touch-action: pan-y pinch-zoom; }
+.lightbox-media img { max-height: 58dvh; }
+#photoNav:not([hidden]) { display: flex; justify-content: center; gap: 1rem; margin-top: .75rem; }
+#photoNav button, .lightbox-close {
+  background: var(--text-navy);
+  color: white;
+  border: 0;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+#photoNav button { width: 8rem; font-weight: 700; }
+@media (max-width: 760px) {
+  .trade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trust-boxes { grid-template-columns: 1fr; }
+  .ba-pane img { max-height: 24dvh; }
+}
