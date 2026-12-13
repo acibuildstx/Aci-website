@@ -316,22 +316,6 @@ img { max-width: 100%; display: block; }
   background: var(--bg-elevated);
 }
 
-.hero-caption-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 0.65rem;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  letter-spacing: 0.04em;
-}
-
-.gold-dot {
-  width: 8px;
-  height: 8px;
-  background: var(--accent-gold);
-}
-
 /* ==========================================================================
    PRINCIPAL SERVICES TRIAD: REPAIR • REMODEL • RENOVATE
    ========================================================================== */
@@ -607,27 +591,25 @@ img { max-width: 100%; display: block; }
    ========================================================================== */
 .site-footer {
   background: var(--text-navy);
-  color: #E8EBEF;
-  padding: 3.5rem 0 2rem;
+  border-top: 2px solid var(--accent-gold);
+  padding: .8rem 0;
 }
 
-.footer-grid {
-  display: grid;
-  grid-template-columns: 1.4fr 0.8fr;
-  gap: 2rem;
-  padding-bottom: 2.5rem;
-  border-bottom: 1px solid rgba(200, 207, 216, 0.2);
+.footer-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .3rem 1.25rem; text-align: center; }
+.footer-copyright { color: #9AA5B4; font-size: .75rem; }
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .3rem 1.1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
-.footer-logo { height: 42px; filter: brightness(0) invert(1); margin-bottom: 0.75rem; }
-.footer-tagline { color: var(--accent-gold); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; margin: 0 0 0.5rem; }
-.footer-copy { color: #C8CFD8; font-size: 0.88rem; max-width: 36ch; }
-.site-footer h3 { font-family: var(--font-serif); font-size: 1.2rem; margin: 0 0 0.85rem; color: #FFFFFF; }
-.footer-links { list-style: none; padding: 0; margin: 0; }
-.footer-links li { margin-bottom: 0.45rem; }
 .footer-links a { color: #C8CFD8; text-decoration: none; font-size: 0.9rem; }
 .footer-links a:hover { color: var(--accent-gold); }
-.footer-bottom { padding-top: 1.5rem; font-size: 0.8rem; color: #9AA5B4; }
 
 .lightbox {
   position: fixed;
@@ -710,7 +692,6 @@ img { max-width: 100%; display: block; }
 
 @media (max-width: 720px) {
   .brand-logo { height: 40px; }
-  .brand-sub { display: none; }
   .mobile-menu-toggle { display: block; }
   .primary-nav {
     display: none;
@@ -727,7 +708,7 @@ img { max-width: 100%; display: block; }
   }
   .primary-nav.open { display: flex; }
   .nav-phone { border-left: none; padding-left: 0 !important; }
-  .services-triad, .form-row, .footer-grid, .ba-compare-grid {
+  .services-triad, .form-row, .ba-compare-grid {
     grid-template-columns: 1fr;
   }
   .hero-trust-strip { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
@@ -890,7 +871,6 @@ body:has(#lightbox:not([hidden])) .mobile-actions,
 .split-header .pillar-nav-link { color: #e8ebef; font-size: .78rem; font-weight: 600; letter-spacing: .08em; white-space: nowrap; }
 .split-header .pillar-nav-link:hover,
 .split-header .pillar-nav-link[aria-current="page"] { color: #fff; border-bottom-color: var(--accent-gold); }
-.split-header .pillar-phone { color: var(--accent-gold); font-weight: 700; }
 .split-header .pillar-sep { color: rgba(176, 141, 87, .6); }
 
 @media (max-width: 720px) {
@@ -984,3 +964,20 @@ body:has(#lightbox:not([hidden])) .mobile-actions,
 @media (prefers-reduced-motion: reduce) {
   .carousel-track { scroll-behavior: auto; }
 }
+
+.brand-phone {
+  align-self: center;
+  color: var(--text-navy);
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.brand-phone:hover { text-decoration: underline; }
+.brand-lockup > a { flex-shrink: 0; }
+.owner-brand { position: static; }
+.owner-brand .header-main { justify-content: center; }
+.reviews-referrals-home { text-align: center; }
+.reviews-referrals-home .reviews-intro,
+.reviews-referrals-home .share-options { margin-inline: auto; }
+.reviews-referrals-home .share-actions { justify-content: center; }
+.reviews-referrals-home .share-options input { text-align: center; }

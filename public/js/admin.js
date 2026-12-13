@@ -18,9 +18,14 @@
   const saveDraftBtn = document.getElementById("saveDraftBtn");
   const publishLiveBtn = document.getElementById("publishLiveBtn");
 
+  const weeklyUploadInput = document.getElementById("weeklyUploadInput");
+  const manageWeeklyBtn = document.getElementById("manageWeeklyBtn");
+
   function updateSaveControls() {
     saveDraftBtn.disabled = !ready || saving || pendingPhotoEdits > 0;
     publishLiveBtn.disabled = saveDraftBtn.disabled || needsDraft;
+    weeklyUploadInput.disabled = saveDraftBtn.disabled;
+    manageWeeklyBtn.disabled = !ready || saving;
   }
 
   function setStatus(text) {
@@ -380,10 +385,9 @@
     return data.publicUrl;
   }
 
-  document.getElementById("adminUploadInput").addEventListener("change", async (e) => {
-    const cat = state.find(c => c.slug === selectedSlug);
-    const files = Array.from(e.target.files || []);
-    if (!cat || !files.length || saving || pendingPhotoEdits) { e.target.value = ""; return; }
+  async function uploadPhotos(input, cat) {
+    const files = Array.from(input.files || []);
+    if (!ready || !cat || !files.length || saving || pendingPhotoEdits) { input.value = ""; return; }
 
     pendingPhotoEdits++;
     updateSaveControls();
@@ -411,11 +415,22 @@
       }
     } catch (error) { setStatus(error.message); renderCategories(); renderEditor(); }
     finally {
-      e.target.value = "";
+      input.value = "";
       pendingPhotoEdits--;
       updateSaveControls();
     }
-  });
+  }
+
+  weeklyUploadInput.onchange = () => uploadPhotos(weeklyUploadInput, weeklyCategory());
+  const categoryUploadInput = document.getElementById("adminUploadInput");
+  categoryUploadInput.onchange = () => uploadPhotos(categoryUploadInput, state.find(c => c.slug === selectedSlug));
+  manageWeeklyBtn.onclick = () => {
+    selectedSlug = weeklySlug;
+    renderCategories();
+    renderEditor();
+    document.getElementById("galleryEditor").scrollIntoView();
+    categoryUploadInput.focus({ preventScroll: true });
+  };
 
   document.getElementById("addCategoryBtn").onclick = () => {
     const name = prompt("Enter new category name:");

@@ -21,6 +21,14 @@ try {
  for (const width of [320,375,767,768,960,1440]) {
   await page.setViewportSize({width,height:900});
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Homepage overflow at ${width}px`);
+  const share = page.locator('.reviews-referrals-home');
+  assert.equal(await share.evaluate(el => getComputedStyle(el).textAlign), 'center');
+  if ([375, 1440].includes(width)) {
+   await share.getByRole('button', {name:'Send to a Friend'}).click();
+   assert.equal(await share.locator('#shareOptions').isVisible(), true);
+   assert.equal(await share.locator('#shareUrl').evaluate(el => getComputedStyle(el).textAlign), 'center');
+   await share.getByRole('button', {name:'Send to a Friend'}).click();
+  }
  }
  await page.getByRole('button', {name:'Flooring',exact:true}).click();
  const starterCategories = await page.evaluate(() => window.ACI_CONFIG.starterCategories);
@@ -188,20 +196,27 @@ try {
  await removed.finish({json:{ok:true,publicUrl:mediaUrl('unused')}});
  await page.waitForFunction(() => document.querySelector('#adminStatus').textContent.includes('No photo was updated'));
  assert.equal(await page.locator('.photo-admin-card').count(),0);
- const weeklyCategory = page.getByRole('button', {name:/^Project of the Week/});
- await weeklyCategory.click();
- assert.equal(await page.locator('#adminUploadInput').getAttribute('multiple'), null);
+ for (const width of [375, 1440]) {
+  await page.setViewportSize({width,height:800});
+  await page.evaluate(() => window.scrollTo(0, 0));
+  for (const selector of ['#weeklyUploadInput', '#saveDraftBtn', '#publishLiveBtn']) {
+   const rect = await page.locator(selector).boundingBox();
+   assert.ok(rect.y >= 0 && rect.y + rect.height <= 800, `${selector} visible without scrolling at ${width}px`);
+  }
+ }
+ assert.equal(await page.locator('#weeklyUploadInput').getAttribute('multiple'), null);
  for (const name of ['first-week', 'second-week', 'third-week']) {
   await page.route('**/api/admin/upload', r => {
    assert.match(r.request().postDataBuffer().toString(), /project-of-the-week/);
    return r.fulfill({json:{ok:true,publicUrl:mediaUrl(name)}});
   }, {times:1});
-  await page.locator('#adminUploadInput').setInputFiles(photoFile);
+  await page.locator('#weeklyUploadInput').setInputFiles(photoFile);
   await page.waitForFunction(() => document.querySelector('#adminStatus').textContent.includes('Project of the Week uploaded'));
  }
  await saveDraft();
  const weeklyOrder = () => saved.categories.find(c => c.slug === 'project-of-the-week').photos.map(photo => photo.url);
  assert.deepEqual(weeklyOrder(), ['third-week','second-week','first-week'].map(mediaUrl));
+ await page.locator('#manageWeeklyBtn').click();
  await page.getByRole('button', {name:'Move photo later'}).nth(1).click();
  await saveDraft();
  assert.deepEqual(weeklyOrder(), ['third-week','first-week','second-week'].map(mediaUrl));
@@ -215,6 +230,14 @@ try {
  await page.waitForFunction(() => document.querySelector('#adminStatus').textContent.includes('Published Live'));
  assert.deepEqual(weeklyOrder(), ['second-week','third-week'].map(mediaUrl));
  assert.equal(saved.mode, 'publish');
+ const publishedPage = await browser.newPage();
+ await publishedPage.route('**/api/gallery', r => r.fulfill({json:{initialized:true,categories:saved.categories}}));
+ await publishedPage.goto(base);
+ await publishedPage.locator('#weeklyPhoto').waitFor();
+ assert.equal(await publishedPage.locator('#weeklyPhoto').getAttribute('src'), mediaUrl('second-week'));
+ assert.equal(await publishedPage.locator('#previousCarousel img').getAttribute('src'), mediaUrl('third-week'));
+ assert.equal(await publishedPage.locator('#weekly-project + #contact').count(), 1);
+ await publishedPage.close();
  results.push('Owner Portal weekly uploads, automatic archive, reordering, promotion, removal and publishing verified with mocked API');
  conflict = true;
  await page.locator('#saveDraftBtn').click();
@@ -231,6 +254,18 @@ try {
    assert.deepEqual(await bar.getByRole('link').allTextContents(), ['Text Us']);
    assert.equal(await bar.getByRole('link').getAttribute('href'), 'sms:4099190038');
    assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), width);
+   assert.equal(await mobile.locator('.brand-phone').getAttribute('href'), 'tel:4099190038');
+   assert.ok(await mobile.locator('.brand-phone').evaluate(phone => {
+    const county = phone.previousElementSibling.getBoundingClientRect();
+    const number = phone.getBoundingClientRect();
+    return number.top >= county.bottom && Math.abs(number.left + number.width / 2 - county.left - county.width / 2) < 2;
+   }));
+   assert.equal(await mobile.locator('header nav a[href^="tel:"]').count(), 0);
+   assert.equal(await mobile.locator('.footer-links').evaluate(el => getComputedStyle(el).display), 'flex');
+   if (width === 1440) {
+    assert.equal(await mobile.locator('.footer-links li').evaluateAll(links =>
+     new Set(links.map(link => Math.round(link.getBoundingClientRect().top))).size), 1);
+   }
    const submit = mobile.locator('#submitBtn');
    if (!await submit.count()) continue;
    await mobile.locator('#custName').focus();
@@ -270,10 +305,25 @@ try {
   }
   await client.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
   await mobile.waitForFunction(selector => document.querySelector(selector + ' .carousel-track').scrollLeft > 20, id);
+  const afterSwipe = await track.evaluate(el => new Promise(resolve => {
+   let timer;
+   const settle = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+     el.removeEventListener('scroll', settle);
+     resolve(el.scrollLeft);
+    }, 150);
+   };
+   el.addEventListener('scroll', settle);
+   settle();
+  }));
   await carousel.getByRole('button', {name:'Previous photo'}).click();
-  await mobile.waitForFunction(selector => document.querySelector(selector + ' .carousel-track').scrollLeft < 2, id);
+  await mobile.waitForFunction(({id, afterSwipe}) =>
+   document.querySelector(id + ' .carousel-track').scrollLeft < afterSwipe - 2, {id, afterSwipe});
+  const afterPrevious = await track.evaluate(el => el.scrollLeft);
   await carousel.getByRole('button', {name:'Next photo'}).click();
-  await mobile.waitForFunction(selector => document.querySelector(selector + ' .carousel-track').scrollLeft > 20, id);
+  await mobile.waitForFunction(({id, afterPrevious}) =>
+   document.querySelector(id + ' .carousel-track').scrollLeft > afterPrevious + 2, {id, afterPrevious});
   await client.detach();
  }
  results.push('375px touch swipes and arrows on all carousels, zero page overflow, and no submit overlap');

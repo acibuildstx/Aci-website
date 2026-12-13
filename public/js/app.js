@@ -20,10 +20,6 @@
     if (heroImg && cfg.hero.heroImage) {
       heroImg.src = resolveMediaUrl(cfg.hero.heroImage);
     }
-    const heroCap = document.getElementById("heroCaption");
-    if (heroCap && cfg.hero.heroCaption) {
-      heroCap.textContent = cfg.hero.heroCaption;
-    }
 
     document.getElementById("aboutBody").textContent = cfg.about.body;
     document.getElementById("aboutPillars").innerHTML = cfg.about.pillars.map(p => `
