@@ -84,7 +84,8 @@ try {
  await page.route('**/admin.html',r=>r.fulfill({contentType:'text/html',body:readFileSync(new URL('../public/admin.html',import.meta.url),'utf8')}));
  const requestId = ' legacy +/% request ';
  await page.route('**/api/admin/inquiries', r => r.fulfill({json:{inquiries:[
-  {id:requestId,name:'Synthetic Customer',service:'Repair',location:'100 Example Street'}
+  {ID:requestId,name:'Synthetic Customer',service:'Repair',location:'100 Example Street'},
+  {name:'Missing request ID',service:'Repair',location:'Example Street'}
  ],next:null}}));
  const starter=[{slug:'kitchens',name:'Kitchen " <b>test</b>',visible:true,photos:[{id:'cover',url:'photos/kitchens/kitchen-cover.webp',caption:'" onfocus="bad()',is_cover:true, before_url:'photos/kitchens/kitchen-03.webp'},{id:'second',url:'photos/kitchens/kitchen-02.webp',caption:'Second'}]},{slug:'elsewhere',name:'Elsewhere',visible:true,photos:[]}];
  let saved, conflict = false, saveCount = 0;
@@ -104,6 +105,10 @@ try {
  const kitchensCategory = page.getByRole('button', {name: /^Kitchen/});
  await kitchensCategory.press('Enter');
  assert.equal(await kitchensCategory.getAttribute('aria-pressed'), 'true');
+ const missingId = page.locator('#inquiriesList li').filter({hasText:'Missing request ID'});
+ await missingId.getByText('Request ID missing. Refresh to try again.').waitFor();
+ assert.equal(await missingId.getByRole('button', {name:'Delete'}).count(), 0);
+ assert.equal(await missingId.getByRole('link', {name:'Open in Estimator'}).count(), 0);
  const estimatorLink = page.getByRole('link', {name:'Open in Estimator'});
  assert.equal(await estimatorLink.getAttribute('href'), `https://aci-estimator.pages.dev/?${new URLSearchParams({inquiryId:requestId})}`);
  assert.equal(await estimatorLink.getAttribute('target'), '_blank');

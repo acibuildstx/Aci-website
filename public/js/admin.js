@@ -497,9 +497,17 @@
         const row = document.createElement("li");
         const summary = document.createElement("span");
         summary.textContent = [inquiry.name, inquiry.service, inquiry.location].join(" · ");
+        const id = inquiry.id ?? inquiry.ID;
+        if (typeof id !== "string" || !id.trim() || id === "undefined") {
+          const unavailable = document.createElement("span");
+          unavailable.textContent = "Request ID missing. Refresh to try again.";
+          row.append(summary, unavailable);
+          list.append(row);
+          continue;
+        }
         const link = document.createElement("a");
         const url = new URL("https://aci-estimator.pages.dev/");
-        url.searchParams.set("inquiryId", inquiry.id);
+        url.searchParams.set("inquiryId", id);
         link.href = url.href;
         link.target = "_blank";
         link.rel = "noopener";
@@ -513,7 +521,7 @@
           if (!confirm("Delete this service request and any attached files?")) return;
           remove.disabled = true;
           try {
-            const result = await fetch(`/api/admin/inquiries?${new URLSearchParams({ id: inquiry.id })}`, { method: "DELETE" });
+            const result = await fetch(`/api/admin/inquiries?${new URLSearchParams({ id })}`, { method: "DELETE" });
             if (!result.ok) {
               status.textContent = `Unable to delete service request (HTTP ${result.status}). Refresh and try again.`;
               return;
