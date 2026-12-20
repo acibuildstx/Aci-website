@@ -2,12 +2,15 @@
   const cfg = window.ACI_CONFIG;
   const esc = window.ACI_UI.escape;
   const trades = [
-    ["Property Maintenance & Repairs", ["property-maintenance", "carpentry", "painting", "windows-doors", "custom-installations", "renovations"]],
+    ["Property Maintenance & Repairs", ["windows-doors", "custom-installations"]],
     ["Flooring & Tile", ["flooring", "tile"]],
     ["Punch Lists / Make-Readies", ["punch-lists", "make-readies", "punch-lists-make-readies"]],
     ["Outdoor Repairs & Improvements", ["fences", "decks", "patios", "exterior-siding"]],
     ["Kitchen Renovations", ["kitchens", "cabinetry"]],
-    ["Bathroom Renovations", ["bathrooms"]]
+    ["Bathroom Renovations", ["bathrooms"]],
+    ["Painting", ["painting"]],
+    ["Carpentry", ["carpentry"]],
+    ["Renovations", ["renovations"]]
   ];
   let album, position, title;
   let lastFocus;
@@ -53,10 +56,30 @@
 
     const grid = document.getElementById("tradeGrid");
     if (!grid) return;
+    // Keep the maintenance album exclusive to the property managers page.
+    const seen = new Set(maintenance.map(photo => resolveMediaUrl(photo.url)));
+    function uniquePhoto(photo) {
+      const url = resolveMediaUrl(photo.url);
+      if (!url || seen.has(url)) return false;
+      seen.add(url);
+      return true;
+    }
+    const pairs = [
+      ...photosFor("before-after"),
+      ...trades.flatMap(([, slugs]) => slugs.flatMap(photosFor)).filter(photo => photo.before_url)
+    ].filter(uniquePhoto);
+    if (pairs.length) {
+      renderCarousel("pairCarousel", pairs, "Before & After");
+      document.getElementById("beforeAfter").hidden = false;
+    }
+
     const weekly = photosFor(cfg.weeklyProjectSlug);
     const featured = document.getElementById("weeklyPhoto");
     if (weekly.length) {
       featured.src = resolveMediaUrl(weekly[0].url);
+      const progress = document.getElementById("weeklyProgress");
+      progress.textContent = weekly[0].caption || "";
+      progress.hidden = !progress.textContent;
       document.getElementById("weekly-project").hidden = false;
       if (weekly.length > 1) {
         renderCarousel("previousCarousel", weekly.slice(1), "Previous Projects", true);
@@ -65,7 +88,7 @@
     }
 
     for (const [label, slugs] of trades) {
-      const photos = slugs.flatMap(photosFor);
+      const photos = slugs.flatMap(photosFor).filter(uniquePhoto);
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = label;

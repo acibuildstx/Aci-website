@@ -51,8 +51,7 @@ window.ACI_CONFIG = {
       visible: true,
       sort_order: 2,
       photos: [
-        {"id": "bathroom-01", "url": "photos/bathrooms/bathroom-01.webp", "caption": "", "is_cover": true},
-        {"id": "bathroom-02", "url": "photos/bathrooms/bathroom-02.webp", "caption": "", "is_cover": false},
+        {"id": "bathroom-02", "url": "photos/bathrooms/bathroom-02.webp", "caption": "", "is_cover": true},
         {"id": "bathroom-03", "url": "photos/bathrooms/bathroom-03.webp", "caption": "", "is_cover": false},
         {"id": "bathroom-04", "url": "photos/bathrooms/bathroom-04.webp", "caption": "", "is_cover": false},
         {"id": "bathroom-05", "url": "photos/bathrooms/bathroom-05.webp", "caption": "", "is_cover": false}
@@ -79,6 +78,7 @@ window.ACI_CONFIG = {
       sort_order: 4,
       photos: [
         {"id": "tile-01", "url": "photos/tile/tile-01.webp", "caption": "", "is_cover": true},
+        {"id": "bathroom-01", "url": "photos/bathrooms/bathroom-01.webp", "caption": "", "is_cover": false},
         {"id": "tile-02", "url": "photos/tile/tile-02.webp", "caption": "", "is_cover": false},
         {"id": "tile-03", "url": "photos/tile/tile-03.webp", "caption": "", "is_cover": false},
         {"id": "tile-04", "url": "photos/tile/tile-04.webp", "caption": "", "is_cover": false},

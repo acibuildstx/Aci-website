@@ -485,6 +485,7 @@ img { max-width: 100%; display: block; }
 }
 
 .small-note { font-size: 0.85rem; color: #C8CFD8; margin: 0.5rem 0 0; }
+.contact-direct-card .small-note a { color: inherit; }
 
 .instruction-steps {
   padding-left: 1.25rem;
@@ -692,9 +693,17 @@ img { max-width: 100%; display: block; }
 
 @media (max-width: 720px) {
   .brand-logo { height: 40px; }
+}
+@media (max-width: 1024px) {
+  .site-header:not(.split-header) .mobile-menu-toggle { display: block; }
+  .site-header:not(.split-header) .primary-nav:not(.open) { display: none; }
+}
+@media (max-width: 720px) {
   .mobile-menu-toggle { display: block; }
-  .primary-nav {
-    display: none;
+  .primary-nav { display: none; }
+}
+@media (max-width: 1024px) {
+  .primary-nav.open {
     position: absolute;
     top: 100%;
     left: 0;
@@ -707,6 +716,8 @@ img { max-width: 100%; display: block; }
     gap: 0.75rem;
   }
   .primary-nav.open { display: flex; }
+}
+@media (max-width: 720px) {
   .nav-phone { border-left: none; padding-left: 0 !important; }
   .services-triad, .form-row, .ba-compare-grid {
     grid-template-columns: 1fr;
@@ -934,11 +945,14 @@ body:has(#lightbox:not([hidden])) .mobile-actions,
 .carousel-counter { font-variant-numeric: tabular-nums; }
 .weekly-feature {
   display: block;
-  width: 100%;
+  margin-inline: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
   max-height: min(75vh, 46rem);
-  object-fit: contain;
-  background: var(--text-navy);
 }
+#weeklyProgress { text-align: center; overflow-wrap: anywhere; }
+#beforeAfter { margin-top: 2rem; }
 #weeklyArchive { margin-top: 1.25rem; }
 #previousCarousel .carousel-card img { aspect-ratio: 16 / 9; }
 .pm-heading { margin-top: 1.75rem; }
@@ -1043,4 +1057,26 @@ body:has(#lightbox:not([hidden])) { overflow: hidden; }
   .trade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .trust-boxes { grid-template-columns: 1fr; }
   .ba-pane img { max-height: 24dvh; }
+}
+
+.site-header:not(.owner-brand) .header-main { padding-block: .4rem; }
+.site-header:not(.owner-brand) .brand-lockup {
+  flex-direction: column;
+  gap: 0;
+  text-align: center;
+}
+.site-header:not(.owner-brand) .brand-logo {
+  display: block;
+  width: clamp(7rem, 35vw, 13.5rem);
+  height: auto;
+  margin-bottom: .18rem;
+}
+.site-header:not(.owner-brand) .brand-name {
+  font-size: clamp(.72rem, 3.75vw, 1.5rem);
+}
+
+@media (min-width: 721px) and (max-width: 960px) {
+  .site-header:not(.owner-brand) .brand-logo { width: 10rem; }
+  .site-header:not(.owner-brand) .brand-name { font-size: 1.125rem; }
+  .site-header:not(.owner-brand) .brand-title-group { line-height: 1.25; }
 }

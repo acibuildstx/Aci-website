@@ -160,7 +160,7 @@
     grid.innerHTML = (cat.photos || []).map((p, idx) => `
       <div class="photo-admin-card">
         <img src="${window.ACI_UI.media(p.url)}" alt="${esc(p.caption || "")}" />
-        ${weekly ? "" : `<input type="text" class="form-control" style="padding:0.4rem;font-size:0.82rem;" value="${esc(p.caption || "")}" placeholder="Photo caption..." data-cap-idx="${idx}" />`}
+        <input type="text" class="form-control" style="padding:0.4rem;font-size:0.82rem;" value="${esc(p.caption || "")}" placeholder="Photo caption..." data-cap-idx="${idx}" />
         <div style="font-size:0.75rem;color:var(--text-muted);">
           ${weekly ? (idx === 0 ? "Current spotlight" : "Previous Projects") : `${p.is_cover ? "Category Cover" : ""} ${p.url === heroImage ? "• Homepage Hero" : ""} ${p.before_url ? "• Has Before Pair" : ""}`}
         </div>
