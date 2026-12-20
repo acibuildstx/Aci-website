@@ -343,3 +343,22 @@ test('only the owner can delete a request and its private files, with retry afte
     assert.deepEqual(e.ACI_DB.db.prepare(`SELECT ${column} AS id FROM ${table}`).all().map(row => row.id), [other]);
   }
 });
+
+test('owner can delete an inquiry without attachments when private storage is unavailable', async () => {
+  const e = { ...env(), OWNER_PASSWORD: ownerPassword };
+  const submission = await run(submit, request('/api/submit-inquiry', form()), e);
+  assert.equal(submission.status, 201);
+  const { inquiryId: id } = await submission.json();
+  assert.equal(e.ACI_DB.db.prepare('SELECT COUNT(*) AS count FROM private_media_tokens').get().count, 0);
+  delete e.ACI_PRIVATE_BUCKET;
+
+  const response = await run(deleteInquiry, new Request(`https://aci.test/api/inquiries/${id}`, {
+    method: 'DELETE',
+    headers: { ...basic(), Origin: 'https://aci.test', 'Sec-Fetch-Site': 'same-origin' }
+  }), e, { id });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { deleted: true });
+  assert.equal(e.ACI_DB.db.prepare('SELECT id FROM inquiries WHERE id = ?').get(id), undefined);
+  assert.equal(e.ACI_DB.db.prepare('SELECT inquiry_id FROM email_notifications WHERE inquiry_id = ?').get(id), undefined);
+});

@@ -112,7 +112,13 @@ try {
  page.once('dialog', dialog => dialog.dismiss());
  await remove.click();
  assert.equal(await remove.count(), 1);
- await page.route('**/api/inquiries/' + requestId, route => {
+ const deleteUrl = '**/api/inquiries/' + requestId;
+ await page.route(deleteUrl, route => route.fulfill({status:503, json:{error:'Attachment storage is unavailable.'}}), {times:1});
+ page.once('dialog', dialog => dialog.accept());
+ await remove.click();
+ await page.getByText('Unable to delete service request (HTTP 503). Refresh and try again.', {exact:true}).waitFor();
+ assert.equal(await remove.isEnabled(), true);
+ await page.route(deleteUrl, route => {
   assert.equal(route.request().method(), 'DELETE');
   return route.fulfill({json:{deleted:true}});
  });
