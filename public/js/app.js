@@ -4,7 +4,6 @@
   const trades = [
     ["Flooring", ["flooring"]],
     ["Tile", ["tile"]],
-    ["Punch Lists / Make-Readies", ["punch-lists", "make-readies", "punch-lists-make-readies"]],
     ["Outdoor Repairs & Improvements", ["fences", "decks", "patios", "exterior-siding"]],
     ["Kitchen Renovations", ["kitchens", "cabinetry"]],
     ["Bathroom Renovations", ["bathrooms"]],

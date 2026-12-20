@@ -14,11 +14,11 @@ try {
   return [...document.fonts].filter(font => font.status === 'loaded').map(font => font.family.replaceAll('"','')).sort();
  }), ['Cormorant Garamond','Plus Jakarta Sans']);
  assert.deepEqual(await cards.allTextContents(), [
-  'Flooring','Tile','Photos coming soonPunch Lists / Make-Readies',
+  'Flooring','Tile',
   'Outdoor Repairs & Improvements','Kitchen Renovations','Bathroom Renovations','Painting','Carpentry','Renovations',
   'Windows & Doors','Property Maintenance & Repairs'
  ]);
- assert.equal(await cards.nth(2).isDisabled(), true);
+ assert.equal(await page.locator('#tradeGrid button:disabled').count(), 0);
  assert.equal(await cards.locator('img').count(), 10);
  assert.equal(await page.getByRole('link', {name:'REQUEST AN ESTIMATE'}).getAttribute('href'), '#estimate-form');
  const missing = await page.request.get(base + '/missing-page-check');
