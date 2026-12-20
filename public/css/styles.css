@@ -485,6 +485,7 @@ img { max-width: 100%; display: block; }
 }
 
 .small-note { font-size: 0.85rem; color: #C8CFD8; margin: 0.5rem 0 0; }
+#work-request .small-note { color: var(--text-muted); }
 
 .instruction-steps {
   padding-left: 1.25rem;
