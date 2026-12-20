@@ -1,4 +1,4 @@
-import { isInquiryId } from '../../../lib/inquiry-id.js';
+import { deleteInquiry, isInquiryId } from '../../../lib/inquiries.js';
 import { HttpError, json } from '../../../lib/security.js';
 
 export async function onRequestGet({ request, env }) {
@@ -16,4 +16,11 @@ export async function onRequestGet({ request, env }) {
   const { results } = await statement.all();
   const inquiries = results.slice(0, limit);
   return json({ inquiries, next: results.length > limit ? results[limit].id : null });
+}
+
+export function onRequestDelete({ request, env }) {
+  const { searchParams } = new URL(request.url);
+  const ids = searchParams.getAll('id');
+  if (ids.length !== 1) throw new HttpError(400, 'Invalid service request.');
+  return deleteInquiry(env, ids[0]);
 }

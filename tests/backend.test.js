@@ -7,7 +7,7 @@ import { generateKeyPair, exportJWK, SignJWT } from 'jose';
 import { onRequest as middleware } from '../functions/_middleware.js';
 import { onRequestPost as submit } from '../functions/api/submit-inquiry.js';
 import { onRequestPost as save, onRequestGet as state } from '../functions/api/admin/state.js';
-import { onRequestGet as listInquiries } from '../functions/api/admin/inquiries.js';
+import { onRequestDelete as deleteListedInquiry, onRequestGet as listInquiries } from '../functions/api/admin/inquiries.js';
 import { onRequestGet as gallery } from '../functions/api/gallery.js';
 import { onRequestPost as upload } from '../functions/api/admin/upload.js';
 import { onRequestGet as privateMedia } from '../functions/api/media/[token].js';
@@ -381,4 +381,41 @@ test('owner can delete an older inquiry ID returned by the portal', async () => 
   const list = await run(listInquiries, request('/api/admin/inquiries?after=' + other, null, basic()), e);
   assert.equal(list.status, 200);
   assert.deepEqual((await list.json()).inquiries.map(row => row.id), [other]);
+});
+
+
+test('portal deletion preserves the exact listed ID through URL parsing and cleans up its attachments', async () => {
+  const e = { ...env(), OWNER_PASSWORD: ownerPassword };
+  const id = ' legacy +/% request ';
+  const other = id.trim();
+  const insert = e.ACI_DB.db.prepare('INSERT INTO inquiries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  for (const key of [id, other, '..']) {
+    insert.run(key, 'Test request', '4095550100', 'test@example.com', 'Example Street',
+      'Repair', 'Residential', 'Example work', '2026-12-05T12:00:00Z');
+  }
+  const objectKey = `customer-submissions/${id}/attachment`;
+  await e.ACI_PRIVATE_BUCKET.put(objectKey, 'photo');
+  const otherObjectKey = `customer-submissions/${other}/attachment`;
+  await e.ACI_PRIVATE_BUCKET.put(otherObjectKey, 'keep this photo');
+  e.ACI_DB.db.prepare('INSERT INTO private_media_tokens VALUES (?, ?, ?, ?, ?, ?)')
+    .run('test-token', id, objectKey, 'test.webp', 'image/webp', 2000000000);
+
+  const list = await run(listInquiries, request('/api/admin/inquiries', null, basic()), e);
+  const { inquiries } = await list.json();
+  assert.equal(new URL('/api/inquiries/' + encodeURIComponent('..'), 'https://aci.test').pathname, '/api/');
+  const remove = (query, headers) => run(deleteListedInquiry, new Request(
+    'https://aci.test/api/admin/inquiries?' + query, { method: 'DELETE', headers }
+  ), e);
+  const query = new URLSearchParams({ id: inquiries.find(row => row.id === id).id });
+  assert.equal((await remove(query, {})).status, 401);
+  assert.equal((await remove(query, { ...basic(), Origin: 'https://outside.test' })).status, 403);
+  assert.equal((await remove(new URLSearchParams([['id', id], ['id', other]]), basic())).status, 400);
+  const response = await remove(query, basic());
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { deleted: true });
+  assert.equal((await remove(new URLSearchParams({ id: inquiries.find(row => row.id === '..').id }), basic())).status, 200);
+  assert.equal((await remove(query, basic())).status, 404);
+  assert.deepEqual(e.ACI_DB.db.prepare('SELECT id FROM inquiries').all().map(row => row.id), [other]);
+  assert.deepEqual([...e.ACI_PRIVATE_BUCKET.files.keys()], [otherObjectKey]);
+  assert.equal(e.ACI_DB.db.prepare('SELECT COUNT(*) AS count FROM private_media_tokens').get().count, 0);
 });

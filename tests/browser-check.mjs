@@ -82,7 +82,7 @@ try {
  const response=await page.request.get(base+'/api/admin/state');assert.equal(response.status(),503);for(const path of ['/admin','/admin.html','/admin/'])assert.equal((await page.request.get(base+path)).status(),503);results.push('Real Pages local runtime blocks unconfigured admin aliases and API');
  // Owner UI tested with mocked auth-protected responses, not a real Cloudflare login.
  await page.route('**/admin.html',r=>r.fulfill({contentType:'text/html',body:readFileSync(new URL('../public/admin.html',import.meta.url),'utf8')}));
- const requestId = 'inq_00000000-0000-4000-8000-000000000001';
+ const requestId = ' legacy +/% request ';
  await page.route('**/api/admin/inquiries', r => r.fulfill({json:{inquiries:[
   {id:requestId,name:'Synthetic Customer',service:'Repair',location:'100 Example Street'}
  ],next:null}}));
@@ -105,21 +105,28 @@ try {
  await kitchensCategory.press('Enter');
  assert.equal(await kitchensCategory.getAttribute('aria-pressed'), 'true');
  const estimatorLink = page.getByRole('link', {name:'Open in Estimator'});
- assert.equal(await estimatorLink.getAttribute('href'), `https://aci-estimator.pages.dev/?inquiryId=${requestId}`);
+ assert.equal(await estimatorLink.getAttribute('href'), `https://aci-estimator.pages.dev/?${new URLSearchParams({inquiryId:requestId})}`);
  assert.equal(await estimatorLink.getAttribute('target'), '_blank');
  assert.equal(await estimatorLink.getAttribute('rel'), 'noopener');
  const remove = page.locator('#inquiriesList button');
  page.once('dialog', dialog => dialog.dismiss());
  await remove.click();
  assert.equal(await remove.count(), 1);
- const deleteUrl = '**/api/inquiries/' + requestId;
- await page.route(deleteUrl, route => route.fulfill({status:503, json:{error:'Attachment storage is unavailable.'}}), {times:1});
+ const deleteUrl = url => url.pathname === '/api/admin/inquiries' && url.searchParams.has('id');
+ const assertDeleteRequest = route => {
+  assert.equal(route.request().method(), 'DELETE');
+  assert.equal(new URL(route.request().url()).searchParams.get('id'), requestId);
+ };
+ await page.route(deleteUrl, route => {
+  assertDeleteRequest(route);
+  return route.fulfill({status:503, json:{error:'Attachment storage is unavailable.'}});
+ }, {times:1});
  page.once('dialog', dialog => dialog.accept());
  await remove.click();
  await page.getByText('Unable to delete service request (HTTP 503). Refresh and try again.', {exact:true}).waitFor();
  assert.equal(await remove.isEnabled(), true);
  await page.route(deleteUrl, route => {
-  assert.equal(route.request().method(), 'DELETE');
+  assertDeleteRequest(route);
   return route.fulfill({json:{deleted:true}});
  });
  page.once('dialog', dialog => {
