@@ -1,9 +1,10 @@
+import { isInquiryId } from '../../../lib/inquiry-id.js';
 import { HttpError, json } from '../../../lib/security.js';
 
 export async function onRequestGet({ request, env }) {
   if (!env.ACI_DB) throw new HttpError(503, 'Service requests are unavailable.');
   const after = new URL(request.url).searchParams.get('after');
-  if (after !== null && !/^inq_[a-f0-9-]{36}$/.test(after)) {
+  if (after !== null && !isInquiryId(after)) {
     throw new HttpError(400, 'Invalid service request cursor.');
   }
 
