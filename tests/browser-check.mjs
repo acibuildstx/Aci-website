@@ -15,10 +15,11 @@ try {
  }), ['Cormorant Garamond','Plus Jakarta Sans']);
  assert.deepEqual(await cards.allTextContents(), [
   'Property Maintenance & Repairs','Flooring & Tile','Photos coming soonPunch Lists / Make-Readies',
-  'Outdoor Repairs & Improvements','Kitchen Renovations','Bathroom Renovations'
+  'Outdoor Repairs & Improvements','Kitchen Renovations','Bathroom Renovations',
+  'Painting','Carpentry','Renovations'
  ]);
  assert.equal(await cards.nth(2).isDisabled(), true);
- assert.equal(await cards.locator('img').count(), 5);
+ assert.equal(await cards.locator('img').count(), 8);
  assert.equal(await page.getByRole('link', {name:'REQUEST AN ESTIMATE'}).getAttribute('href'), '#estimate-form');
  const missing = await page.request.get(base + '/missing-page-check');
  assert.equal(missing.status(), 404);
@@ -50,10 +51,19 @@ try {
  const weeklyPhotos = starterCategories[0].photos.slice(0, 3);
  const maintenance = starterCategories.find(category => category.slug === 'property-maintenance');
  await page.route('**/api/gallery', r => r.fulfill({json:{initialized:true,categories:[
-  maintenance, {slug:'project-of-the-week', visible:true, photos:weeklyPhotos}
+  maintenance,
+  {slug:'painting', visible:true, photos:[maintenance.photos[0]]},
+  {slug:'before-after', visible:true, photos:[{...flooring[0], before_url:flooring[1].url}]},
+  {slug:'project-of-the-week', visible:true, photos:weeklyPhotos}
  ]}}));
  await page.reload();
  await page.locator('#weeklyPhoto').waitFor();
+ assert.equal(await page.locator('.weekly-status').textContent(), 'In Progress');
+ assert.equal(await cards.filter({hasText:'Painting'}).isDisabled(), true);
+ await page.locator('#comparisonCarousel .carousel-card').click();
+ assert.deepEqual(await page.locator('#lightboxMedia img').evaluateAll(images => images.map(i => i.getAttribute('src'))),
+  ['/' + flooring[1].url, '/' + flooring[0].url]);
+ await page.keyboard.press('Escape');
  assert.equal(await page.locator('#weeklyPhoto').getAttribute('src'), '/' + weeklyPhotos[0].url);
  assert.deepEqual(await page.locator('#previousCarousel img').evaluateAll(images => images.map(image => image.getAttribute('src'))),
   weeklyPhotos.slice(1).map(photo => '/' + photo.url));
@@ -405,6 +415,8 @@ try {
    custName:'Example Customer', custPhone:'4095550100', custEmail:'customer@example.com',
    custLocation:'Example Street', projectDesc:'Repair the closet rod.', accessNotes:'Gate 1234',
   })) await formPage.locator('#' + id).fill(value);
+  await formPage.locator('#requestRole').selectOption('Homeowner');
+  await formPage.locator('#projectFiles').setInputFiles(photoFile);
   await formPage.locator('#submitBtn').press('Enter');
   if (javaScriptEnabled) {
    await formPage.locator('#formFeedback').waitFor();
@@ -412,7 +424,10 @@ try {
   } else {
    await formPage.getByText('Request saved').waitFor({timeout: 8000});
   }
-  assert.equal((await payload).get('accessNotes'), 'Gate 1234');
+  const submitted = await payload;
+  assert.equal(submitted.get('accessNotes'), 'Gate 1234');
+  assert.match(submitted.get(javaScriptEnabled ? 'description' : 'role'), /Homeowner/);
+  assert.equal(submitted.get('files').name, 'kitchen-03.webp');
   await formPage.close();
  }
  await mobile.close();

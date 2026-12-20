@@ -850,7 +850,7 @@ body:has(#lightbox:not([hidden])) .mobile-actions,
   background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(8px);
 }
-.split-header .header-main { gap: clamp(.75rem, 2vw, 2rem); padding-block: 1rem; flex-wrap: nowrap; }
+.split-header .header-main { gap: clamp(.75rem, 2vw, 2rem); padding-block: .45rem; flex-wrap: nowrap; }
 .split-header .primary-nav { gap: clamp(.75rem, 2vw, 1.65rem); flex-wrap: nowrap; }
 .split-header .primary-nav a { font-size: .92rem; white-space: nowrap; padding: .35rem 0; }
 .split-header .primary-nav a.nav-cta {
@@ -880,6 +880,9 @@ body:has(#lightbox:not([hidden])) .mobile-actions,
 }
 
 #estimate-form { scroll-margin-top: 145px; }
+@media (min-width: 721px) {
+  .split-header + main section[id], #request, #estimate-form { scroll-margin-top: 190px; }
+}
 .gallery-tab[aria-pressed="true"] {
   background: var(--text-navy);
   color: var(--bg-surface);
@@ -932,17 +935,29 @@ body:has(#lightbox:not([hidden])) .mobile-actions,
 }
 .carousel-controls button[aria-disabled="true"] { opacity: .55; cursor: default; }
 .carousel-counter { font-variant-numeric: tabular-nums; }
+.site-header:not(.owner-brand) .brand-lockup {
+  flex-direction: column;
+  gap: 0;
+  text-align: center;
+}
+.site-header:not(.owner-brand) .brand-logo {
+  display: block;
+  height: clamp(60px, 6vw, 76px);
+  margin-block: -.65rem;
+  filter: drop-shadow(0.5px 0 currentColor);
+}
+.site-header:not(.owner-brand) .brand-name { font-size: clamp(.88rem, 2vw, 1.55rem); }
+.weekly-status { color: var(--text-muted); margin: 0 0 .75rem; }
 .weekly-feature {
   display: block;
   width: 100%;
   max-height: min(75vh, 46rem);
   object-fit: contain;
-  background: var(--text-navy);
 }
 #weeklyArchive { margin-top: 1.25rem; }
 #previousCarousel .carousel-card img { aspect-ratio: 16 / 9; }
 .pm-heading { margin-top: 1.75rem; }
-.pm-cards { margin-top: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pm-cards { margin-top: .75rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pm-cards h3 { margin: 0 0 .3rem; }
 .pm-checklist {
   display: grid;

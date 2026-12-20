@@ -2,12 +2,15 @@
   const cfg = window.ACI_CONFIG;
   const esc = window.ACI_UI.escape;
   const trades = [
-    ["Property Maintenance & Repairs", ["property-maintenance", "carpentry", "painting", "windows-doors", "custom-installations", "renovations"]],
+    ["Property Maintenance & Repairs", ["windows-doors", "custom-installations"]],
     ["Flooring & Tile", ["flooring", "tile"]],
     ["Punch Lists / Make-Readies", ["punch-lists", "make-readies", "punch-lists-make-readies"]],
     ["Outdoor Repairs & Improvements", ["fences", "decks", "patios", "exterior-siding"]],
     ["Kitchen Renovations", ["kitchens", "cabinetry"]],
-    ["Bathroom Renovations", ["bathrooms"]]
+    ["Bathroom Renovations", ["bathrooms"]],
+    ["Painting", ["painting"]],
+    ["Carpentry", ["carpentry"]],
+    ["Renovations", ["renovations"]]
   ];
   let album, position, title;
   let lastFocus;
@@ -45,7 +48,23 @@
     }
     const visible = categories.filter(category => category.visible && category.photos?.length);
     const photosFor = slug => visible.find(category => category.slug === slug)?.photos ?? [];
-    const maintenance = photosFor("property-maintenance");
+    // Reserve each public image for one gallery without changing owner records.
+    const used = new Set();
+    function unique(photos) {
+      return photos.filter(photo => {
+        const src = resolveMediaUrl(photo.url);
+        if (!src || used.has(src)) return false;
+        used.add(src);
+        return true;
+      });
+    }
+    const pairs = visible.filter(category => category.slug !== cfg.weeklyProjectSlug && category.slug !== "roofing")
+      .flatMap(category => category.photos.filter(photo => photo.before_url));
+    const comparisons = unique([...pairs, ...photosFor("before-after")]);
+    for (const photo of comparisons) {
+      if (photo.before_url) used.add(resolveMediaUrl(photo.before_url));
+    }
+    const maintenance = unique(photosFor("property-maintenance"));
     if (document.getElementById("maintenanceCarousel") && maintenance.length) {
       renderCarousel("maintenanceCarousel", maintenance, "Property Maintenance");
       document.getElementById("maintenanceProjects").hidden = false;
@@ -53,6 +72,11 @@
 
     const grid = document.getElementById("tradeGrid");
     if (!grid) return;
+    if (comparisons.length) {
+      document.getElementById("beforeAfter").hidden = false;
+      renderCarousel("comparisonCarousel", comparisons, "Before & After");
+    }
+
     const weekly = photosFor(cfg.weeklyProjectSlug);
     const featured = document.getElementById("weeklyPhoto");
     if (weekly.length) {
@@ -65,7 +89,7 @@
     }
 
     for (const [label, slugs] of trades) {
-      const photos = slugs.flatMap(photosFor);
+      const photos = unique(slugs.flatMap(photosFor));
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = label;
