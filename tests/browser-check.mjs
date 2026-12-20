@@ -14,11 +14,12 @@ try {
   return [...document.fonts].filter(font => font.status === 'loaded').map(font => font.family.replaceAll('"','')).sort();
  }), ['Cormorant Garamond','Plus Jakarta Sans']);
  assert.deepEqual(await cards.allTextContents(), [
-  'Property Maintenance & Repairs','Flooring & Tile','Photos coming soonPunch Lists / Make-Readies',
-  'Outdoor Repairs & Improvements','Kitchen Renovations','Bathroom Renovations','Painting','Carpentry','Renovations'
+  'Flooring','Tile','Photos coming soonPunch Lists / Make-Readies',
+  'Outdoor Repairs & Improvements','Kitchen Renovations','Bathroom Renovations','Painting','Carpentry','Renovations',
+  'Windows & Doors','Property Maintenance & Repairs'
  ]);
  assert.equal(await cards.nth(2).isDisabled(), true);
- assert.equal(await cards.locator('img').count(), 8);
+ assert.equal(await cards.locator('img').count(), 10);
  assert.equal(await page.getByRole('link', {name:'REQUEST AN ESTIMATE'}).getAttribute('href'), '#estimate-form');
  const missing = await page.request.get(base + '/missing-page-check');
  assert.equal(missing.status(), 404);
@@ -37,7 +38,7 @@ try {
  }
  const starterCategories = await page.evaluate(() => window.ACI_CONFIG.starterCategories);
  const flooring = starterCategories.find(category => category.slug === 'flooring').photos;
- await cards.nth(1).press('Enter');
+ await cards.first().press('Enter');
  const photo = page.locator('#lightboxMedia img').last();
  assert.equal(await photo.getAttribute('src'), '/' + flooring[0].url);
  await page.keyboard.press('ArrowRight');
@@ -55,6 +56,8 @@ try {
  ]}}));
  await page.reload();
  await page.locator('#weeklyPhoto').waitFor();
+ assert.equal(await page.locator('#weekly-title').textContent(), "This Week's Project");
+ assert.equal(await page.locator('#weeklyPhoto').getAttribute('alt'), "This Week's Project");
  assert.equal(await page.locator('#pairCarousel button.carousel-card').count(), 1);
  assert.ok(await cards.filter({hasText:'Painting'}).isDisabled());
  await page.locator('#pairCarousel button.carousel-card').click();
@@ -66,6 +69,8 @@ try {
  assert.deepEqual(await page.locator('#previousCarousel .carousel-card').allTextContents(), ['', '']);
  await page.goto(base + '/property-managers');
  await page.locator('#maintenanceCarousel').waitFor();
+ assert.equal(await page.locator('.pm-cards li').filter({hasText:'Lockbox & Gate Access'}).locator('p').textContent(),
+  'Direct keypad or lockbox entry for vacant units and vacation rentals.');
  assert.equal(await page.locator('#maintenanceCarousel .carousel-card').count(), maintenance.photos.length);
  assert.equal(await page.locator('main form button[type=submit]').count(), 1);
  await page.unroute('**/api/gallery');
@@ -305,7 +310,7 @@ try {
     const grid = mobile.locator('#tradeGrid');
     await grid.locator('img').first().waitFor();
     assert.equal(await grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), width <= 760 ? 2 : 3);
-    await grid.locator('button').first().tap();
+    await grid.locator('button').last().tap();
     await mobile.locator('#photoNav button').last().tap();
     assert.match(await mobile.locator('#lightboxCaption').textContent(), /Repairs · 2 \//);
     const controls = mobile.locator('#lightbox button');

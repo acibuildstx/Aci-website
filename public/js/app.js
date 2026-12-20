@@ -2,15 +2,17 @@
   const cfg = window.ACI_CONFIG;
   const esc = window.ACI_UI.escape;
   const trades = [
-    ["Property Maintenance & Repairs", ["windows-doors", "custom-installations"]],
-    ["Flooring & Tile", ["flooring", "tile"]],
+    ["Flooring", ["flooring"]],
+    ["Tile", ["tile"]],
     ["Punch Lists / Make-Readies", ["punch-lists", "make-readies", "punch-lists-make-readies"]],
     ["Outdoor Repairs & Improvements", ["fences", "decks", "patios", "exterior-siding"]],
     ["Kitchen Renovations", ["kitchens", "cabinetry"]],
     ["Bathroom Renovations", ["bathrooms"]],
     ["Painting", ["painting"]],
     ["Carpentry", ["carpentry"]],
-    ["Renovations", ["renovations"]]
+    ["Renovations", ["renovations"]],
+    ["Windows & Doors", ["windows-doors"]],
+    ["Property Maintenance & Repairs", ["property-maintenance", "custom-installations"]]
   ];
   let album, position, title;
   let lastFocus;
@@ -56,8 +58,9 @@
 
     const grid = document.getElementById("tradeGrid");
     if (!grid) return;
-    // Keep the maintenance album exclusive to the property managers page.
-    const seen = new Set(maintenance.map(photo => resolveMediaUrl(photo.url)));
+    // Reserve maintenance photos for their own card even though it renders last.
+    const maintenanceUrls = new Set(maintenance.map(photo => resolveMediaUrl(photo.url)));
+    const seen = new Set();
     function uniquePhoto(photo) {
       const url = resolveMediaUrl(photo.url);
       if (!url || seen.has(url)) return false;
@@ -88,7 +91,9 @@
     }
 
     for (const [label, slugs] of trades) {
-      const photos = slugs.flatMap(photosFor).filter(uniquePhoto);
+      const photos = slugs.flatMap(slug => photosFor(slug).filter(photo =>
+        slug === "property-maintenance" || !maintenanceUrls.has(resolveMediaUrl(photo.url))
+      )).filter(uniquePhoto);
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = label;
