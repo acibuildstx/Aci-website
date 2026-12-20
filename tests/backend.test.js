@@ -384,8 +384,9 @@ test('owner can delete an older inquiry ID returned by the portal', async () => 
 });
 
 
-test('portal deletion preserves the exact listed ID through URL parsing and cleans up its attachments', async () => {
+test('portal deletion preserves IDs from a legacy uppercase column and cleans up attachments', async () => {
   const e = { ...env(), OWNER_PASSWORD: ownerPassword };
+  e.ACI_DB.db.exec('ALTER TABLE inquiries RENAME COLUMN id TO ID');
   const id = ' legacy +/% request ';
   const other = id.trim();
   const insert = e.ACI_DB.db.prepare('INSERT INTO inquiries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
@@ -402,6 +403,7 @@ test('portal deletion preserves the exact listed ID through URL parsing and clea
 
   const list = await run(listInquiries, request('/api/admin/inquiries', null, basic()), e);
   const { inquiries } = await list.json();
+  assert.ok(inquiries.every(row => typeof row.id === 'string' && !Object.hasOwn(row, 'ID')));
   assert.equal(new URL('/api/inquiries/' + encodeURIComponent('..'), 'https://aci.test').pathname, '/api/');
   const remove = (query, headers) => run(deleteListedInquiry, new Request(
     'https://aci.test/api/admin/inquiries?' + query, { method: 'DELETE', headers }
@@ -415,7 +417,7 @@ test('portal deletion preserves the exact listed ID through URL parsing and clea
   assert.deepEqual(await response.json(), { deleted: true });
   assert.equal((await remove(new URLSearchParams({ id: inquiries.find(row => row.id === '..').id }), basic())).status, 200);
   assert.equal((await remove(query, basic())).status, 404);
-  assert.deepEqual(e.ACI_DB.db.prepare('SELECT id FROM inquiries').all().map(row => row.id), [other]);
+  assert.deepEqual(e.ACI_DB.db.prepare('SELECT id AS id FROM inquiries').all().map(row => row.id), [other]);
   assert.deepEqual([...e.ACI_PRIVATE_BUCKET.files.keys()], [otherObjectKey]);
   assert.equal(e.ACI_DB.db.prepare('SELECT COUNT(*) AS count FROM private_media_tokens').get().count, 0);
 });
