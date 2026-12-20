@@ -326,7 +326,7 @@ test('only the owner can delete a request and its private files, with retry afte
     { method: 'DELETE', headers }), e, { id: target });
   assert.equal((await remove({})).status, 401);
   assert.equal((await remove({...basic(), Origin:'https://outside.test'})).status, 403);
-  assert.equal((await remove(basic(), 'bad')).status, 400);
+  assert.equal((await remove(basic(), 'bad%2Fid')).status, 400);
   const storage = e.ACI_PRIVATE_BUCKET;
   assert.equal(storage.files.size, 3);
   const original = storage.delete;
@@ -361,4 +361,24 @@ test('owner can delete an inquiry without attachments when private storage is un
   assert.deepEqual(await response.json(), { deleted: true });
   assert.equal(e.ACI_DB.db.prepare('SELECT id FROM inquiries WHERE id = ?').get(id), undefined);
   assert.equal(e.ACI_DB.db.prepare('SELECT inquiry_id FROM email_notifications WHERE inquiry_id = ?').get(id), undefined);
+});
+
+test('owner can delete an older inquiry ID returned by the portal', async () => {
+  const e = { ...env(), OWNER_PASSWORD: ownerPassword };
+  const id = 'inq_handoff_test_20261205';
+  const other = 'inq_preview_test_20261205';
+  const insert = e.ACI_DB.db.prepare('INSERT INTO inquiries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  for (const inquiryId of [id, other]) {
+    insert.run(inquiryId, 'Test request', '4095550100', 'test@example.com', 'Example Street',
+      'Repair', 'Residential', 'Example work', '2026-12-05T12:00:00Z');
+  }
+  const response = await run(deleteInquiry, new Request('https://aci.test/api/inquiries/' + id, {
+    method: 'DELETE', headers: basic()
+  }), e, { id });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { deleted: true });
+  assert.deepEqual(e.ACI_DB.db.prepare('SELECT id FROM inquiries').all().map(row => row.id), [other]);
+  const list = await run(listInquiries, request('/api/admin/inquiries?after=' + other, null, basic()), e);
+  assert.equal(list.status, 200);
+  assert.deepEqual((await list.json()).inquiries.map(row => row.id), [other]);
 });

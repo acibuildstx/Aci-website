@@ -1,9 +1,10 @@
+import { isInquiryId } from '../../../lib/inquiry-id.js';
 import { HttpError, json, requireOwner } from '../../../lib/security.js';
 
 export async function onRequestDelete({ request, env, params }) {
   await requireOwner(request, env);
   const { id } = params;
-  if (!/^inq_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)) {
+  if (!isInquiryId(id)) {
     throw new HttpError(400, 'Invalid service request.');
   }
   const { ACI_DB: db, ACI_PRIVATE_BUCKET: bucket } = env;
