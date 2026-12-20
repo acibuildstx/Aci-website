@@ -513,7 +513,7 @@
           if (!confirm("Delete this service request and any attached files?")) return;
           remove.disabled = true;
           try {
-            const result = await fetch(`/api/inquiries/${encodeURIComponent(inquiry.id)}`, { method: "DELETE" });
+            const result = await fetch(`/api/admin/inquiries?${new URLSearchParams({ id: inquiry.id })}`, { method: "DELETE" });
             if (!result.ok) {
               status.textContent = `Unable to delete service request (HTTP ${result.status}). Refresh and try again.`;
               return;
