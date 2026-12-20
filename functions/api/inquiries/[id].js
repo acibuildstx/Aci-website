@@ -7,7 +7,7 @@ export async function onRequestDelete({ request, env, params }) {
     throw new HttpError(400, 'Invalid service request.');
   }
   const { ACI_DB: db, ACI_PRIVATE_BUCKET: bucket } = env;
-  if (!db || !bucket) throw new HttpError(503, 'Service requests are unavailable.');
+  if (!db) throw new HttpError(503, 'Service requests are unavailable.');
   if (!await db.prepare('SELECT id FROM inquiries WHERE id = ?').bind(id).first()) {
     throw new HttpError(404, 'Service request not found.');
   }
@@ -17,7 +17,10 @@ export async function onRequestDelete({ request, env, params }) {
   if (results.some(file => !file.r2_key.startsWith(`customer-submissions/${id}/`))) {
     throw new HttpError(409, 'Invalid attachment reference.');
   }
-  await Promise.all(results.map(file => bucket.delete(file.r2_key)));
+  if (results.length > 0) {
+    if (!bucket) throw new HttpError(503, 'Attachment storage is unavailable.');
+    await Promise.all(results.map(file => bucket.delete(file.r2_key)));
+  }
   await db.batch([
     db.prepare('DELETE FROM private_media_tokens WHERE inquiry_id = ?').bind(id),
     db.prepare('DELETE FROM email_notifications WHERE inquiry_id = ?').bind(id),

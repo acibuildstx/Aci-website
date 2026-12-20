@@ -514,11 +514,16 @@
           remove.disabled = true;
           try {
             const result = await fetch(`/api/inquiries/${encodeURIComponent(inquiry.id)}`, { method: "DELETE" });
-            if (!result.ok || !(await result.json()).deleted) throw new Error();
+            if (!result.ok) {
+              status.textContent = `Unable to delete service request (HTTP ${result.status}). Refresh and try again.`;
+              return;
+            }
+            if (!(await result.json()).deleted) throw new Error();
             row.remove();
             status.textContent = list.children.length || cursor ? "Service request deleted." : "No service requests yet.";
           } catch {
             status.textContent = "Unable to delete service request. Refresh and try again.";
+          } finally {
             remove.disabled = false;
           }
         };
